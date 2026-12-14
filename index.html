@@ -116,6 +116,21 @@
   .ring-center strong{font-size:2rem;line-height:1;font-variant-numeric:tabular-nums}
   .ring-center small{color:var(--muted);font-weight:700;margin-top:4px}
 
+  /* banco de tempo de lazer */
+  .leisure-panel{margin-top:14px;background:linear-gradient(135deg,rgba(37,99,235,.16),var(--card) 55%);border-color:rgba(59,130,246,.4)}
+  .leisure-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .leisure-head h2{margin:0;font-size:1.25rem}
+  .leisure-head p{margin:5px 0 0;color:var(--muted);line-height:1.55;max-width:38rem}
+  .leisure-balance{text-align:right;background:rgba(10,13,19,.45);border:1px solid rgba(59,130,246,.35);border-radius:14px;padding:10px 16px;min-width:150px}
+  .leisure-balance small{display:block;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem}
+  .leisure-balance strong{font-size:2rem;color:var(--green);font-variant-numeric:tabular-nums;line-height:1.15}
+  .leisure-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .leisure-grid .stat{background:rgba(10,13,19,.35)}
+  .leisure-use{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .leisure-use input{width:110px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+  .leisure-rules{margin:12px 0 0;color:var(--muted);font-size:.9rem;line-height:1.6}
+  .leisure-rules b{color:var(--text)}
+  @media(max-width:760px){.leisure-grid{grid-template-columns:repeat(2,1fr)}.leisure-balance{text-align:left}}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 6px}
   .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
   .stat small{display:block;color:var(--muted);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
@@ -745,6 +760,10 @@
 
     <section class="panel today-panel" id="hoje" aria-label="O que estudar hoje">
       <div id="todayContent"></div>
+    </section>
+
+    <section class="panel leisure-panel" id="lazer" aria-label="Banco de Tempo de Lazer">
+      <div id="leisureContent"></div>
     </section>
 
     <div class="stats">
@@ -1602,6 +1621,144 @@
     });
     return out;
   }
+  /* ---------- Banco de Tempo de Lazer ----------
+     Bonificação por aula/treino para regular o tempo de YouTube, filmes e
+     séries. Vale a partir de 15/12/2026, sem retroativo. O saldo fica no
+     perfil, então sincroniza na nuvem e entra no backup junto com o resto. */
+  var LEISURE_START="2026-12-15";
+  var LEISURE_DAILY_USE_CAP=120;
+  var LEISURE_DAILY_TRAINING_CAP=60;
+  function defaultLeisure(){
+    return { balance:0, log:[], dailyUsed:{}, lessonsByDay:{} };
+  }
+  function sanitizeLeisure(raw){
+    var out=defaultLeisure();
+    if(!raw||typeof raw!=="object") return out;
+    out.balance=clampInt(raw.balance,-100000,100000,0);
+    if(Array.isArray(raw.log)){
+      out.log=raw.log.slice(-2000).map(function(e){
+        if(!e||typeof e!=="object"||!isValidDateKey(e.date)) return null;
+        if(["lesson","training","use","reversal"].indexOf(e.type)===-1) return null;
+        var minutes=clampInt(e.minutes,-100000,100000,0);
+        if(!minutes) return null;
+        return { id:(typeof e.id==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(e.id))?e.id:uid("lazer"),
+          date:e.date, type:e.type, minutes:minutes,
+          refId:str(e.refId,80), note:str(e.note,200), reversed:!!e.reversed };
+      }).filter(Boolean);
+    }
+    ["dailyUsed","lessonsByDay"].forEach(function(field){
+      if(raw[field]&&typeof raw[field]==="object"){
+        Object.keys(raw[field]).slice(0,1500).forEach(function(k){
+          var v=clampInt(raw[field][k],0,100000,0);
+          if(isValidDateKey(k)&&v>0) out[field][k]=v;
+        });
+      }
+    });
+    return out;
+  }
+  function ensureLeisure(p){
+    if(!p.leisure||typeof p.leisure!=="object") p.leisure=defaultLeisure();
+    if(!Array.isArray(p.leisure.log)) p.leisure.log=[];
+    if(!p.leisure.dailyUsed||typeof p.leisure.dailyUsed!=="object") p.leisure.dailyUsed={};
+    if(!p.leisure.lessonsByDay||typeof p.leisure.lessonsByDay!=="object") p.leisure.lessonsByDay={};
+    if(isNaN(+p.leisure.balance)) p.leisure.balance=0;
+    return p.leisure;
+  }
+  function leisureLessonBonus(countToday){
+    /* 1ª aula do dia +5, 2ª +6, 3ª +7... teto +15 por aula */
+    return Math.min(15,4+Math.max(1,countToday));
+  }
+  function leisureTrainingBonus(percent){
+    if(percent>=100) return 10;
+    if(percent>=90) return 7;
+    if(percent>=80) return 5;
+    if(percent>=70) return 3;
+    return 0;
+  }
+  function leisureDayTotals(p,key){
+    var bank=ensureLeisure(p), gained=0, trainingGained=0;
+    bank.log.forEach(function(e){
+      if(e.date!==key||e.reversed) return;
+      if(e.type==="lesson"||e.type==="training") gained+=e.minutes;
+      if(e.type==="training") trainingGained+=e.minutes;
+    });
+    return { gained:gained, trainingGained:trainingGained,
+      used:bank.dailyUsed[key]||0, lessons:bank.lessonsByDay[key]||0 };
+  }
+  function leisureAwardLesson(p,lessonId,when){
+    var key=dateKey(when||new Date());
+    if(key<LEISURE_START) return 0;
+    var bank=ensureLeisure(p);
+    var active=bank.log.some(function(e){
+      return e.type==="lesson"&&e.refId===lessonId&&!e.reversed; });
+    if(active) return 0;
+    var count=(bank.lessonsByDay[key]||0)+1;
+    bank.lessonsByDay[key]=count;
+    var minutes=leisureLessonBonus(count);
+    bank.balance+=minutes;
+    bank.log.push({ id:uid("lazer"), date:key, type:"lesson", minutes:minutes,
+      refId:lessonId, note:"Aula "+count+" do dia", reversed:false });
+    return minutes;
+  }
+  function leisureReverseLesson(p,lessonId){
+    var bank=ensureLeisure(p), reversed=0;
+    bank.log.forEach(function(e){
+      if(e.type==="lesson"&&e.refId===lessonId&&!e.reversed){
+        e.reversed=true; reversed+=e.minutes;
+        bank.balance-=e.minutes;
+        if(bank.lessonsByDay[e.date]>0){
+          bank.lessonsByDay[e.date]--;
+          if(!bank.lessonsByDay[e.date]) delete bank.lessonsByDay[e.date];
+        }
+      }
+    });
+    return reversed;
+  }
+  function leisureAwardTraining(p,training){
+    var when=new Date(training.date), key=dateKey(when);
+    if(isNaN(when.getTime())||key<LEISURE_START) return 0;
+    var bank=ensureLeisure(p);
+    var active=bank.log.some(function(e){
+      return e.type==="training"&&e.refId===training.id&&!e.reversed; });
+    if(active) return 0;
+    var wanted=leisureTrainingBonus(training.percent);
+    if(!wanted) return 0;
+    var room=Math.max(0,LEISURE_DAILY_TRAINING_CAP-leisureDayTotals(p,key).trainingGained);
+    var minutes=Math.min(wanted,room);
+    if(!minutes) return 0;
+    bank.balance+=minutes;
+    bank.log.push({ id:uid("lazer"), date:key, type:"training", minutes:minutes,
+      refId:training.id, note:"Treino "+training.percent+"%", reversed:false });
+    return minutes;
+  }
+  function leisureReverseTraining(p,trainingId){
+    var bank=ensureLeisure(p), reversed=0;
+    bank.log.forEach(function(e){
+      if(e.type==="training"&&e.refId===trainingId&&!e.reversed){
+        e.reversed=true; reversed+=e.minutes; bank.balance-=e.minutes;
+      }
+    });
+    return reversed;
+  }
+  function leisureUse(p,minutes,when){
+    var key=dateKey(when||new Date()), bank=ensureLeisure(p);
+    minutes=Math.round(+minutes);
+    if(isNaN(minutes)||minutes<=0) return { ok:false, message:"Informe quantos minutos você quer usar." };
+    if(key<LEISURE_START) return { ok:false, message:"O Banco de Tempo de Lazer começa em 15/12/2026. Hoje o saldo ainda está zerado — amanhã cada aula passa a depositar." };
+    if(bank.balance<minutes) return { ok:false, message:"Saldo insuficiente: você tem "+fmtHours(Math.max(0,bank.balance))+" no banco. Conclua mais aulas para depositar tempo de lazer." };
+    var used=bank.dailyUsed[key]||0;
+    if(used+minutes>LEISURE_DAILY_USE_CAP){
+      var room=Math.max(0,LEISURE_DAILY_USE_CAP-used);
+      return { ok:false, message:room
+        ? "Teto diário de lazer: hoje você ainda pode usar "+fmtHours(room)+" (máximo de 2h por dia). O resto fica guardado para amanhã."
+        : "Você já usou o teto de 2h de lazer de hoje. O saldo continua guardado para amanhã — e telas fora às 21h." };
+    }
+    bank.balance-=minutes;
+    bank.dailyUsed[key]=used+minutes;
+    bank.log.push({ id:uid("lazer"), date:key, type:"use", minutes:-minutes,
+      refId:"", note:"Lazer usado", reversed:false });
+    return { ok:true, minutes:minutes, balance:bank.balance };
+  }
   function makeProfile(opts){
     opts=opts||{};
     var modules = opts.template==="cpro" ? cproModules() : (opts.modules||[]);
@@ -1625,6 +1782,7 @@
       trainings: opts.trainings || [],
       errors: opts.errors || [],
       studyLog: opts.studyLog || {},
+      leisure: sanitizeLeisure(opts.leisure),
       spotifyItems: sanitizeSpotifyItems(opts.spotifyItems),
       spotifySelectedId: str(opts.spotifySelectedId,80),
       dayAnchor: opts.dayAnchor || null,
@@ -1700,6 +1858,7 @@
         }),
       expanded:(Array.isArray(raw.expanded)?raw.expanded:[]).filter(function(id){ return modules.some(function(m){ return m.id===id; }); }),
       spotifyItems:raw.spotifyItems,
+      leisure:raw.leisure,
       spotifySelectedId:typeof raw.spotifySelectedId==="string"?raw.spotifySelectedId:"",
       createdAt:typeof raw.createdAt==="string"?raw.createdAt:undefined
     });
@@ -2016,6 +2175,7 @@
     renderNavProfile(p);
     renderHero(p);
     renderToday(p);
+    renderLeisure(p);
     renderSummary(p);
     renderNext(p);
     renderSpotify(p);
@@ -2668,6 +2828,53 @@
         (p.examTime?p.examTime+" — chegar com antecedência. ":"")+"Você já fez o trabalho; é só executar.",true)
     ];
   }
+  function renderLeisure(p){
+    var box=$("leisureContent"); if(!box) return;
+    var bank=ensureLeisure(p), todayKey=dateKey(new Date());
+    var totals=leisureDayTotals(p,todayKey);
+    var started=todayKey>=LEISURE_START;
+    var nextBonus=leisureLessonBonus(totals.lessons+1);
+    var useRoom=Math.max(0,LEISURE_DAILY_USE_CAP-totals.used);
+    box.innerHTML=
+      '<div class="leisure-head"><div><h2>Banco de Tempo de Lazer 🎬</h2>'+
+      '<p>Tempo de YouTube, filme ou série <b>conquistado estudando</b>: cada aula e treino deposita minutos aqui, e você só usa o que o estudo pagou.</p></div>'+
+      '<div class="leisure-balance"><small>Saldo disponível</small><strong>'+fmtHours(Math.max(0,bank.balance))+'</strong>'+
+      (bank.balance<0?'<small>saldo negativo de '+fmtHours(-bank.balance)+' (estorno)</small>':"")+'</div></div>'+
+      '<div class="leisure-grid">'+
+      '<div class="stat"><small>Ganhou hoje</small><strong>+'+fmtHours(totals.gained)+'</strong></div>'+
+      '<div class="stat"><small>Usou hoje</small><strong>'+fmtHours(totals.used)+'</strong> <span>de 2h</span></div>'+
+      '<div class="stat"><small>Próxima aula vale</small><strong>+'+nextBonus+' min</strong></div>'+
+      '<div class="stat"><small>Pode usar hoje</small><strong>'+fmtHours(Math.min(Math.max(0,bank.balance),useRoom))+'</strong></div></div>'+
+      '<div class="leisure-use" aria-label="Usar tempo de lazer">'+
+      [15,30,45,60].map(function(m){
+        return '<button class="btn small" type="button" data-leisure-use="'+m+'">Usar '+m+' min</button>';
+      }).join("")+
+      '<input id="leisureCustom" type="number" min="1" max="120" step="1" inputmode="numeric" placeholder="Outro valor" aria-label="Outro valor em minutos">'+
+      '<button class="btn primary small" type="button" id="leisureUseCustom">Usar tempo</button></div>'+
+      '<p class="leisure-rules">'+
+      (started
+        ? '<b>Como funciona:</b> 1ª aula do dia +5 min, 2ª +6, 3ª +7... subindo 1 min por aula até +15. '+
+          'Treino: 100% = +10 min · 90–99% = +7 · 80–89% = +5 · 70–79% = +3 · abaixo de 70% não deposita (revisar primeiro). '+
+          'Bônus de treino tem teto de 1h por dia. O saldo acumula e não expira; uso máximo de <b>2h por dia</b>, sempre <b>antes das 21h</b> (telas guardadas).'
+        : '<b>Começa amanhã, 15/12/2026</b>, com o banco zerado e sem retroativo. A partir daí: 1ª aula do dia +5 min, 2ª +6, 3ª +7... até +15 por aula; '+
+          'treino 100% = +10 min, 90–99% = +7, 80–89% = +5, 70–79% = +3. Uso máximo de <b>2h por dia</b>, sempre <b>antes das 21h</b>.')+
+      '</p>';
+    var customBtn=$("leisureUseCustom");
+    if(customBtn) customBtn.addEventListener("click",function(){
+      useLeisureMinutes($("leisureCustom").value);
+    });
+  }
+  function useLeisureMinutes(minutes){
+    var p=activeProfile(); if(!p) return;
+    var result=leisureUse(p,minutes,new Date());
+    if(!result.ok){ toast(result.message,true); return; }
+    saveStore(); renderLeisure(p);
+    toast("Lazer liberado: "+fmtHours(result.minutes)+" 🎬 Saldo restante: "+fmtHours(Math.max(0,result.balance))+". Aproveite — e telas fora às 21h.");
+  }
+  $("leisureContent").addEventListener("click",function(ev){
+    var btn=ev.target.closest("[data-leisure-use]");
+    if(btn) useLeisureMinutes(+btn.dataset.leisureUse);
+  });
   function renderPlan(p){
     var grid=$("planGrid"), schedule=$("planSchedule"), note=$("planNote");
     schedule.innerHTML=""; note.textContent="";
@@ -2840,10 +3047,16 @@
     var idx=p.done.indexOf(id), total=flatLessons(p).length;
     if(idx===-1){
       p.done.push(id);
-      toast("Aula feita! "+p.done.length+" de "+total+" ("+(total?Math.round(p.done.length/total*100):0)+"%).");
-    } else { p.done.splice(idx,1); toast("Aula desmarcada."); }
+      var bonus=leisureAwardLesson(p,id,new Date());
+      toast("Aula feita! "+p.done.length+" de "+total+" ("+(total?Math.round(p.done.length/total*100):0)+"%)."+
+        (bonus?" +"+bonus+" min de lazer 🎬":""));
+    } else {
+      p.done.splice(idx,1);
+      var reversed=leisureReverseLesson(p,id);
+      toast("Aula desmarcada."+(reversed?" Bônus de "+reversed+" min de lazer estornado.":""));
+    }
     saveStore();
-    renderSummary(p); renderNext(p); renderToday(p); renderPlan(p); renderModules(p);
+    renderSummary(p); renderNext(p); renderToday(p); renderLeisure(p); renderPlan(p); renderModules(p);
   }
   function handleDataAction(action){
     if(action==="bulk") openBulk();
@@ -2939,8 +3152,9 @@
     var del=ev.target.closest("[data-delete-training]");
     if(del){
       askConfirm("Excluir treino?","Esse registro sai do histórico e da média. Não dá para desfazer (a não ser importando um backup).",function(){
+        leisureReverseTraining(p,del.dataset.deleteTraining);
         p.trainings=p.trainings.filter(function(x){ return x.id!==del.dataset.deleteTraining; });
-        saveStore(); renderSummary(p); renderToday(p); renderModules(p); renderHistory(p);
+        saveStore(); renderSummary(p); renderToday(p); renderLeisure(p); renderModules(p); renderHistory(p);
         toast("Treino excluído.");
       });
     }
@@ -3969,13 +4183,17 @@
       date:localInputValue(date),
       durationMin:durRaw===""?null:Math.max(0,parseInt(durRaw,10)||0)
     };
-    if(existing) p.trainings=p.trainings.map(function(x){ return x.id===existing.id?record:x; });
-    else p.trainings.push(record);
+    if(existing){
+      leisureReverseTraining(p,existing.id);
+      p.trainings=p.trainings.map(function(x){ return x.id===existing.id?record:x; });
+    } else p.trainings.push(record);
+    var bonus=leisureAwardTraining(p,record);
     saveStore(); closeTraining();
-    renderSummary(p); renderToday(p); renderModules(p); renderHistory(p);
-    toast(percent<70
+    renderSummary(p); renderToday(p); renderLeisure(p); renderModules(p); renderHistory(p);
+    toast((percent<70
       ? "Treino salvo: "+percent+"%. Marcado para revisar — vale voltar nessa aula."
-      : "Treino salvo: "+percent+"%. Bom trabalho!");
+      : "Treino salvo: "+percent+"%. Bom trabalho!")+
+      (bonus?" +"+bonus+" min de lazer 🎬":""));
   });
   document.addEventListener("keydown",function(ev){
     if(ev.key==="Escape"){
