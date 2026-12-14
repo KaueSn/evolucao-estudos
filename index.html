@@ -396,6 +396,20 @@
   .today-review .error-main{min-width:150px}
   @media(max-width:860px){.today-meta{grid-template-columns:1fr 1fr}}
   @media(max-width:560px){.today-lesson{grid-template-columns:40px 1fr}.today-lesson .lesson-dur{display:none}}
+  /* seções recolhíveis (diminuir/expandir) */
+  .collapse-btn{flex:none;background:var(--bg2);border:1px solid var(--line);color:var(--muted);
+    border-radius:99px;padding:5px 12px;font-size:.8rem;font-weight:700;cursor:pointer;min-height:32px}
+  .collapse-btn:hover{color:var(--text);border-color:var(--blue)}
+  .today-sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .today-sec-head h3{margin:0}
+  .today-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .leisure-head .collapse-btn{align-self:flex-start}
+  .music-how{margin-top:8px}
+  .music-how summary{cursor:pointer;color:var(--muted);font-size:.85rem;font-weight:700;list-style:none}
+  .music-how summary::-webkit-details-marker{display:none}
+  .music-how summary:hover{color:var(--text)}
+  .music-how ul{margin:8px 0 0;padding-left:18px}
+  .music-how li{margin:3px 0}
 
   /* spotify */
   .spotify{margin-top:12px}
@@ -827,12 +841,16 @@
           </div>
         </div>
         <div class="spotify-explain" id="musicExplain">
-          <p><b class="full">Sem Spotify Premium:</b> dentro deste site o Spotify só libera o <b>preview</b> das músicas — é regra do Spotify, não do site. No <b>app gratuito do Spotify</b> as músicas tocam <b>inteiras</b>, com os limites e anúncios do plano gratuito. Use o botão verde acima para a opção selecionada.</p>
-          <p><b class="yt">Quer tocar inteiro aqui dentro, com o cronômetro pausando sozinho?</b> Escolha uma das opções prontas do <b>YouTube Music</b> na lista abaixo — semelhantes às duas do Spotify — ou adicione seu próprio link do YouTube/YouTube Music (vídeo ou playlist). Pelo YouTube/YouTube Music a música toca <b>inteira dentro do site, sem preview</b>, no player oficial incorporado, e pausa ao zerar o cronômetro — no plano gratuito pode haver anúncios. Alguns vídeos e playlists oficiais bloqueiam a incorporação por decisão do dono do conteúdo; nesse caso o site avisa e oferece o botão para abrir no YouTube Music.</p>
-          <p>Tocando no app do Spotify, o <b>cronômetro do site não consegue pausar o app</b> automaticamente; a pausa automática vale para o player incorporado aqui (YouTube, ou Spotify com Premium logado neste mesmo navegador). Sem login ou com conta gratuita, o player do Spotify aqui fica no preview.</p>
-          <p class="mobile-app-hint"><b>No celular/tablet, prefira o app:</b> o player incorporado do Spotify pode ficar só no preview mesmo com Premium.</p>
+          <p>🎧 <b class="yt">YouTube Music</b> toca inteira aqui e pausa no cronômetro · <b class="full">Spotify</b> sem Premium só preview — botão verde toca inteira no app.</p>
+          <details class="music-how">
+            <summary>▸ como funciona</summary>
+            <ul>
+              <li>Spotify aqui dentro: preview sem Premium (regra do Spotify); no app gratuito toca inteira, com anúncios.</li>
+              <li>YouTube/YouTube Music: inteiro aqui dentro, pode ter anúncios; alguns vídeos bloqueiam a incorporação — aí o site oferece abrir no YouTube Music.</li>
+              <li>O cronômetro pausa só o player daqui, não o app do Spotify. No celular, prefira o app.</li>
+            </ul>
+          </details>
         </div>
-        <p class="spotify-note">Escolha uma das opções prontas do Spotify ou do YouTube Music, ou monte sua listinha colando links do Spotify, do YouTube ou do YouTube Music — ela fica salva no seu perfil e sincroniza com a sua conta.</p>
         <div class="spotify-list" id="spotifyList"></div>
         <div class="spotify-actions">
           <button class="btn small" type="button" id="spotifyAddToggle" aria-expanded="false">+ Adicionar Spotify ou YouTube</button>
@@ -844,7 +862,7 @@
           <div class="form-error" id="spotifyError"></div>
           <div class="field"><label for="spotifyLinkInput">Link do Spotify ou do YouTube</label>
             <input id="spotifyLinkInput" type="url" inputmode="url" placeholder="open.spotify.com/playlist/… · youtube.com/watch?v=… · music.youtube.com/watch?v=…" autocapitalize="none" spellcheck="false">
-            <p class="hint">Spotify: playlist, álbum ou faixa. YouTube e YouTube Music: vídeo ou playlist (links music.youtube.com/watch?v=… e playlists com list=… também servem, convertidos para o player oficial do YouTube) — toca inteiro aqui dentro, sem preview, e o cronômetro pausa ao zerar; no plano gratuito pode haver anúncios, e alguns vídeos podem bloquear a incorporação.</p></div>
+            <p class="hint">Cole link de playlist, álbum, faixa ou vídeo (Spotify, YouTube ou YouTube Music).</p></div>
           <div class="field"><label for="spotifyNameInput">Nome na sua lista (opcional)</label>
             <input id="spotifyNameInput" type="text" maxlength="80" placeholder="Ex.: Foco da manhã"></div>
           <div class="btn-row">
@@ -855,14 +873,14 @@
         <div class="spotify-player" id="spotifyPlayer" hidden>
           <div id="spotifyEmbedMount"></div>
           <div class="music-embed-error" id="musicEmbedError" hidden role="alert">
-            <p><b>Este conteúdo não liberou tocar dentro do site.</b> Alguns vídeos e músicas bloqueiam a incorporação por decisão do dono do conteúdo — não é erro do site nem da sua conta. Você ainda pode ouvir inteiro abrindo direto no YouTube/YouTube Music (nesse caso, o cronômetro do site não pausa a reprodução de lá).</p>
+            <p><b>Este conteúdo não liberou tocar aqui dentro.</b> Abra no YouTube/YouTube Music para ouvir inteiro.</p>
             <a class="btn youtube-btn" id="musicEmbedErrorLink" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Abrir no YouTube</a>
           </div>
         </div>
         <div class="spotify-notice" id="spotifyNotice" role="status"></div>
         <div class="spotify-timer">
           <h4>Cronômetro da música</h4>
-          <p>Escolha por quanto tempo a música fica ativa. Ao zerar, o <b>player incorporado aqui</b> pausa automaticamente (YouTube inteiro; Spotify aqui é preview sem Premium). O cronômetro <b>não pausa o app do Spotify</b> se você estiver tocando por lá.</p>
+          <p>Ao zerar, pausa o player daqui (não pausa o app do Spotify).</p>
           <div class="timer-row" id="spotifyTimerChoices">
             <button class="filter" type="button" data-timer-min="15" aria-pressed="false">15 min</button>
             <button class="filter" type="button" data-timer-min="25" aria-pressed="false">25 min</button>
@@ -1779,6 +1797,7 @@
       customPlan: opts.customPlan || null,
       modules: modules,
       done: opts.done || [],
+      doneLog: opts.doneLog || {},
       trainings: opts.trainings || [],
       errors: opts.errors || [],
       studyLog: opts.studyLog || {},
@@ -1896,6 +1915,13 @@
       Object.keys(raw.studyLog).slice(0,1500).forEach(function(k){
         var v=Math.round(+raw.studyLog[k]);
         if(isValidDateKey(k)&&!isNaN(v)&&v>0) p.studyLog[k]=Math.min(1440,v);
+      });
+    }
+    p.doneLog={};
+    if(raw.doneLog&&typeof raw.doneLog==="object"){
+      Object.keys(raw.doneLog).slice(0,3000).forEach(function(id){
+        if(lessonIds[id]&&p.done.indexOf(id)!==-1&&isValidDateKey(raw.doneLog[id]))
+          p.doneLog[id]=raw.doneLog[id];
       });
     }
     p.updatedAt=typeof raw.updatedAt==="string"?raw.updatedAt:null;
@@ -2453,6 +2479,27 @@
      automática por horas/dias e data da prova). A âncora do cronograma fica
      salva no perfil: é ela que faz o atraso de dias anteriores aparecer
      separado, em vez de sumir quando o ritmo é recalculado. */
+  /* seções recolhíveis: estado lembrado neste aparelho */
+  var COLLAPSE_KEY="evolucao-estudos-recolhido-v1";
+  function collapsedMap(){
+    try{ return JSON.parse(localStorage.getItem(COLLAPSE_KEY)||"{}")||{}; }
+    catch(e){ return {}; }
+  }
+  function isCollapsed(key,def){
+    var m=collapsedMap();
+    return Object.prototype.hasOwnProperty.call(m,key)?!!m[key]:!!def;
+  }
+  function collapseBtn(key,def){
+    var c=isCollapsed(key,def);
+    return '<button class="collapse-btn" type="button" data-collapse="'+key+'" '+
+      'data-collapse-def="'+(def?"1":"0")+'" aria-expanded="'+(!c)+'">'+
+      (c?"▸ expandir":"▾ diminuir")+'</button>';
+  }
+  function toggleCollapsed(key,def){
+    var m=collapsedMap();
+    m[key]=!isCollapsed(key,def);
+    try{ localStorage.setItem(COLLAPSE_KEY,JSON.stringify(m)); }catch(e){}
+  }
   var WEEKDAY_FULL=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
   var MONTH_NAMES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   function fmtDateLong(d){
@@ -2548,15 +2595,36 @@
       };
       p.dayAnchor=anchor;
       saveStore(false);
-    } else if(ctx.cfg.capacity>anchor.capacityMin){
-      anchor.capacityMin=ctx.cfg.capacity;
-      saveStore(false);
+    } else {
+      /* Capacidade recalculada pelo que FALTA (não pelo total original):
+         rotina atual ou o ritmo mínimo para fechar até o prazo, o maior.
+         Sem isso, aulas feitas em dias passados inflavam o dia de hoje. */
+      var doneLog=p.doneLog||{};
+      var doneTodayMin=Object.keys(doneLog).filter(function(id){
+          return doneLog[id]===ctx.todayKey&&map[id]&&!isSimuladoLesson(map[id]); })
+        .reduce(function(sum,id){ return sum+lessonEstMin(map[id]); },0);
+      var remainingMin=pendingContent.reduce(function(sum,l){
+        return sum+lessonEstMin(l); },0)+doneTodayMin;
+      var daysLeft=countStudyDays(ctx.todayKey,ctx.deadlineKey,ctx.cfg,ctx.isCustom);
+      var requiredNow=daysLeft?Math.ceil(remainingMin/daysLeft):0;
+      var capacityNow=Math.max(ctx.cfg.capacity,Math.ceil(requiredNow/5)*5);
+      if(capacityNow!==anchor.capacityMin){
+        anchor.capacityMin=capacityNow;
+        saveStore(false);
+      }
     }
     return anchor;
   }
   function assignDaySchedule(p,anchor,cfg,isCustom,todayKey){
-    var map=lessonMap(p), ds=doneSet(p);
-    var queue=anchor.lessonIds.map(function(id){ return map[id]; }).filter(Boolean);
+    var map=lessonMap(p), ds=doneSet(p), doneLog=p.doneLog||{};
+    /* Aula já feita ANTES do início do cronograma (ou sem data registrada,
+       progresso antigo) não ocupa vaga no plano: o "hoje" só distribui o que
+       falta fazer daqui pra frente. Aula feita durante o plano mantém a vaga
+       do dia dela, para a distribuição não andar para trás no dia seguinte. */
+    var queue=anchor.lessonIds.map(function(id){ return map[id]; }).filter(Boolean)
+      .filter(function(l){
+        return !ds[l.id]||(doneLog[l.id]&&doneLog[l.id]>=anchor.startKey);
+      });
     var backlog=[], todayAssigned=[], futureDays=[];
     var cursor=keyToDate(anchor.startKey), idx=0, guard=0;
     while(idx<queue.length&&guard<800){
@@ -2619,12 +2687,16 @@
         '<span class="lesson-mod">'+esc(l.moduleTitle)+'</span></div>'+
         '<span class="lesson-dur">'+(l.minutes?l.minutes+" min":"≈20 min")+'</span></div>';
     }
-    function lessonSection(title,list,note){
+    function lessonSection(title,list,note,key,defCollapsed){
       if(!list.length) return "";
       var mins=list.reduce(function(s,l){ return s+lessonEstMin(l); },0);
-      return '<div class="today-sec"><h3>'+title+' · '+list.length+(list.length===1?" aula":" aulas")+
-        ' · ≈ '+fmtHours(mins)+'</h3>'+list.map(lessonRow).join("")+
-        (note?'<p class="today-note">'+note+'</p>':"")+'</div>';
+      key=key||"today-sec";
+      var collapsed=isCollapsed(key,defCollapsed);
+      return '<div class="today-sec"><div class="today-sec-head"><h3>'+title+' · '+list.length+
+        (list.length===1?" aula":" aulas")+' · ≈ '+fmtHours(mins)+'</h3>'+
+        collapseBtn(key,defCollapsed)+'</div>'+
+        '<div'+(collapsed?" hidden":"")+'>'+list.map(lessonRow).join("")+
+        (note?'<p class="today-note">'+note+'</p>':"")+'</div></div>';
     }
     function reviewsSection(){
       if(!due.length) return "";
@@ -2634,13 +2706,15 @@
       else if(overdueReviews.length)
         title+=" · "+overdueReviews.length+" atrasada"+(overdueReviews.length===1?"":"s");
       else title+=" · "+todayReviews.length+" para hoje";
-      return '<div class="today-sec"><h3>'+title+'</h3>'+due.map(function(e){
+      var collapsed=isCollapsed("today-reviews",false);
+      return '<div class="today-sec"><div class="today-sec-head"><h3>'+title+'</h3>'+
+        collapseBtn("today-reviews",false)+'</div><div'+(collapsed?" hidden":"")+'>'+due.map(function(e){
         return '<div class="today-review"><div class="error-main"><strong>'+esc(e.topic)+'</strong>'+
           (e.detail?'<p>'+esc(e.detail)+'</p>':"")+'</div>'+
           (e.nextReview<todayKey?'<span class="due-badge today">era '+esc(fmtDayKey(e.nextReview))+'</span>'
             :'<span class="due-badge today">hoje</span>')+
           '<button class="icon-btn" type="button" data-today-review="'+e.id+'">Revisei ✓</button></div>';
-      }).join("")+'</div>';
+      }).join("")+'</div></div>';
     }
     function metaGrid(metaMin){
       var pomos=metaMin>0?Math.ceil(metaMin/focusMin):0;
@@ -2655,11 +2729,13 @@
         (metaMin>0?'<div class="today-progress" aria-hidden="true"><i style="width:'+pct+'%"></i></div>':"");
     }
 
+    var panelCollapsed=isCollapsed("today-panel",false);
     var head='<div class="today-head"><div><h2>Hoje</h2>'+
       '<p class="today-date">'+esc(fmtDateLong(now))+'</p></div>'+
+      '<div class="today-head-actions">'+
       (p.examDate&&phase.kind!=="after"
         ? '<span class="chip">Prova / meta <b>'+esc(fmtDayKey(p.examDate))+'</b></span>' : "")+
-      '</div>';
+      collapseBtn("today-panel",false)+'</div></div>';
     var focus="", metaMin=0, body="";
 
     if(!lessons.length){
@@ -2692,7 +2768,7 @@
       metaMin=60;
       body=reviewsSection()+
         (schedule.backlog.length?lessonSection('<span class="late">Atraso a recuperar (só se sobrar energia)</span>',
-          schedule.backlog,"Não tente zerar tudo hoje: priorize os temas que mais caem e descanse."):"")+
+          schedule.backlog,"Não tente zerar tudo hoje: priorize os temas que mais caem e descanse.","today-backlog",false):"")+
         '<p class="today-note">Treino de hoje: nenhum simulado novo — só reler os erros anotados e os resumos.</p>';
     } else if(phase.kind==="simulado"){
       var simMin=simuladoPending.length?lessonEstMin(simuladoPending[0]):90;
@@ -2702,10 +2778,10 @@
         '</p>';
       body=(simuladoPending.length
           ? lessonSection("Simulados / pré-provas disponíveis",simuladoPending.slice(0,3),
-              "Marque como feita a pré-prova que você fizer hoje e registre o resultado em Treinos.")
+              "Marque como feita a pré-prova que você fizer hoje e registre o resultado em Treinos.","today-simulados",false)
           : '<p class="today-note">Nenhuma pré-prova cadastrada nas aulas — use o simulado da sua plataforma e registre o resultado em Treinos.</p>')+
         (schedule.backlog.length?lessonSection('<span class="late">Atraso de conteúdo a recuperar</span>',
-          schedule.backlog,"Se sobrar tempo depois do simulado e da correção, avance nessas aulas."):"")+
+          schedule.backlog,"Se sobrar tempo depois do simulado e da correção, avance nessas aulas.","today-backlog",false):"")+
         reviewsSection()+
         '<p class="today-note">Treinos registrados hoje: <b>'+trainingsToday+'</b>. '+
         'Meta inclui o simulado (≈ '+fmtHours(simMin)+') + correção e anotação dos erros (≈ 30 min).</p>';
@@ -2716,34 +2792,44 @@
           .map(function(d){ return DAY_NAMES[d].toLowerCase(); }).join(", ")+'). '+
         'Descansar também é parte do plano'+(nextDay?"; o próximo dia de estudo é <b>"+esc(fmtDayKey(nextDay.key))+"</b>":"")+'.</p>';
       body=(schedule.backlog.length?lessonSection('<span class="late">Atraso a recuperar (opcional hoje)</span>',
-          schedule.backlog,"Se quiser adiantar, comece por aqui — sem obrigação, é seu dia de folga."):"")+
+          schedule.backlog,"Se quiser adiantar, comece por aqui — sem obrigação, é seu dia de folga.","today-backlog",false):"")+
         reviewsSection()+
-        (nextDay?'<p class="today-note">No próximo dia de estudo: '+nextDay.lessons.length+
-          ' aula(s), ≈ '+fmtHours(nextDay.lessons.reduce(function(s,l){ return s+lessonEstMin(l); },0))+'.</p>':"");
+        (nextDay?'<p class="today-note">No próximo dia de estudo: '+
+          nextDay.lessons.filter(function(l){ return !ds[l.id]; }).length+
+          ' aula(s), ≈ '+fmtHours(nextDay.lessons.filter(function(l){ return !ds[l.id]; })
+            .reduce(function(s,l){ return s+lessonEstMin(l); },0))+'.</p>':"");
     } else if(phase.kind==="pre"){
       var firstDay=schedule.future[0];
-      var adiantar=firstDay?firstDay.lessons:[];
+      var adiantar=firstDay?firstDay.lessons.filter(function(l){ return !ds[l.id]; }):[];
       var adiantarMin=adiantar.reduce(function(s,l){ return s+lessonEstMin(l); },0);
       metaMin=Math.min(adiantarMin,cfg.capacity);
       focus='<p class="today-focus"><b>'+esc(phase.item.title)+'</b> começa em <b>'+
         esc(fmtDayKey(phase.item.from))+'</b>. Hoje você pode adiantar as primeiras aulas desse bloco — '+
         'o que fizer agora sai da lista de amanhã e alivia o ritmo.</p>';
-      body=lessonSection("Para adiantar hoje",adiantar)+reviewsSection()+
+      body=lessonSection("Para adiantar hoje",adiantar,"","today-adiantar",false)+reviewsSection()+
         '<p class="today-note">Treino previsto: um mini treino depois de cada aula feita. '+
         'Treinos registrados hoje: <b>'+trainingsToday+'</b>.</p>';
     } else {
       /* dia de conteúdo (ou recuperação, se passou do prazo de fechar) */
       var todayList=schedule.today;
-      var todayMin=todayList.reduce(function(s,l){ return s+lessonEstMin(l); },0);
+      var doneLog=p.doneLog||{};
+      /* "Aulas de hoje" = só o que falta fazer hoje. Aula feita em dia
+         passado nunca entra; aula feita hoje sai da lista e aparece
+         separada em "Feitas hoje". */
       var todayPending=todayList.filter(function(l){ return !ds[l.id]; });
+      var doneToday=lessons.filter(function(l){
+        return ds[l.id]&&doneLog[l.id]===todayKey; });
+      var todayGoalMin=todayList.filter(function(l){
+          return !ds[l.id]||doneLog[l.id]===todayKey; })
+        .reduce(function(s,l){ return s+lessonEstMin(l); },0);
       var recovery=deadlineKey&&todayKey>deadlineKey&&schedule.backlog.length>0;
-      metaMin=todayMin+backlogMin;
+      metaMin=todayGoalMin+backlogMin;
       if(!contentPending.length){
         focus='<p class="today-focus"><b>Conteúdo fechado!</b> Todas as aulas estão feitas. '+
           'Use o dia para revisão dos erros e simulados cronometrados.</p>';
         metaMin=cfg.capacity;
         body=reviewsSection()+
-          (simuladoPending.length?lessonSection("Simulados / pré-provas restantes",simuladoPending.slice(0,3)):"");
+          (simuladoPending.length?lessonSection("Simulados / pré-provas restantes",simuladoPending.slice(0,3),"","today-simulados",false):"");
       } else {
         focus='<p class="today-focus">'+
           (phase.item?"<b>"+esc(phase.item.title)+".</b> "+esc(phase.item.text)+" ":"")+
@@ -2765,26 +2851,35 @@
         }
         var extras=[];
         if(!todayPending.length&&!schedule.backlog.length&&schedule.future.length){
-          extras=schedule.future[0].lessons;
+          extras=schedule.future[0].lessons.filter(function(l){ return !ds[l.id]; });
         }
         body=(schedule.backlog.length
             ? lessonSection('<span class="late">Atraso a recuperar</span>',schedule.backlog,
-                "Aulas programadas para dias anteriores que ainda não foram feitas.")
+                "Aulas programadas para dias anteriores que ainda não foram feitas.","today-backlog",false)
             : "")+
-          lessonSection(recovery?"Programado para hoje":"Aulas de hoje",todayList,
-            todayList.length&&!todayPending.length?"Todas as aulas de hoje feitas. Bom trabalho!":"")+
-          (extras.length?lessonSection("Sobrou fôlego? Adiantar do próximo dia",extras):"")+
+          (todayPending.length
+            ? lessonSection(recovery?"Programado para hoje":"Aulas de hoje",todayPending,"","today-lessons",false)
+            : '<p class="today-note"><b>Aulas de hoje: nenhuma pendente.</b> '+
+              (doneToday.length?"Você já fez "+doneToday.length+" hoje. Bom trabalho!":"")+'</p>')+
+          (doneToday.length?lessonSection("Feitas hoje ✓",doneToday,"","today-done",true):"")+
+          (extras.length?lessonSection("Sobrou fôlego? Adiantar do próximo dia",extras,"","today-extras",true):"")+
           reviewsSection()+paceNote+
           '<p class="today-note">Treino previsto: um mini treino depois de cada aula de hoje'+
           (todayPending.length?" ("+todayPending.length+" pendente"+(todayPending.length===1?"":"s")+")":"")+
           '. Treinos registrados hoje: <b>'+trainingsToday+'</b>.</p>';
       }
     }
-    box.innerHTML=head+focus+metaGrid(metaMin)+body+
+    box.innerHTML=head+'<div'+(panelCollapsed?" hidden":"")+'>'+focus+metaGrid(metaMin)+body+
       '<p class="today-note" style="color:var(--faint);font-size:.83rem">Data e meta calculadas pelo relógio deste aparelho, a partir do plano salvo no seu perfil. '+
-      'O diário soma os blocos de Pomodoro e os minutos que você registrar.</p>';
+      'O diário soma os blocos de Pomodoro e os minutos que você registrar.</p></div>';
   }
   $("todayContent").addEventListener("click",function(ev){
+    var col=ev.target.closest("[data-collapse]");
+    if(col){
+      toggleCollapsed(col.dataset.collapse,col.dataset.collapseDef==="1");
+      var pp=activeProfile(); if(pp) renderToday(pp);
+      return;
+    }
     var p=activeProfile(); if(!p) return;
     var tgl=ev.target.closest("[data-today-toggle]");
     if(tgl){ toggleLesson(tgl.dataset.todayToggle); return; }
@@ -2835,11 +2930,14 @@
     var started=todayKey>=LEISURE_START;
     var nextBonus=leisureLessonBonus(totals.lessons+1);
     var useRoom=Math.max(0,LEISURE_DAILY_USE_CAP-totals.used);
+    var leisureCollapsed=isCollapsed("leisure-panel",false);
     box.innerHTML=
       '<div class="leisure-head"><div><h2>Banco de Tempo de Lazer 🎬</h2>'+
       '<p>Tempo de YouTube, filme ou série <b>conquistado estudando</b>: cada aula e treino deposita minutos aqui, e você só usa o que o estudo pagou.</p></div>'+
       '<div class="leisure-balance"><small>Saldo disponível</small><strong>'+fmtHours(Math.max(0,bank.balance))+'</strong>'+
-      (bank.balance<0?'<small>saldo negativo de '+fmtHours(-bank.balance)+' (estorno)</small>':"")+'</div></div>'+
+      (bank.balance<0?'<small>saldo negativo de '+fmtHours(-bank.balance)+' (estorno)</small>':"")+'</div>'+
+      collapseBtn("leisure-panel",false)+'</div>'+
+      '<div'+(leisureCollapsed?" hidden":"")+'>'+
       '<div class="leisure-grid">'+
       '<div class="stat"><small>Ganhou hoje</small><strong>+'+fmtHours(totals.gained)+'</strong></div>'+
       '<div class="stat"><small>Usou hoje</small><strong>'+fmtHours(totals.used)+'</strong> <span>de 2h</span></div>'+
@@ -2858,7 +2956,7 @@
           'Bônus de treino tem teto de 1h por dia. O saldo acumula e não expira; uso máximo de <b>2h por dia</b>, sempre <b>antes das 21h</b> (telas guardadas).'
         : '<b>Começa amanhã, 15/12/2026</b>, com o banco zerado e sem retroativo. A partir daí: 1ª aula do dia +5 min, 2ª +6, 3ª +7... até +15 por aula; '+
           'treino 100% = +10 min, 90–99% = +7, 80–89% = +5, 70–79% = +3. Uso máximo de <b>2h por dia</b>, sempre <b>antes das 21h</b>.')+
-      '</p>';
+      '</p></div>';
     var customBtn=$("leisureUseCustom");
     if(customBtn) customBtn.addEventListener("click",function(){
       useLeisureMinutes($("leisureCustom").value);
@@ -2872,6 +2970,12 @@
     toast("Lazer liberado: "+fmtHours(result.minutes)+" 🎬 Saldo restante: "+fmtHours(Math.max(0,result.balance))+". Aproveite — e telas fora às 21h.");
   }
   $("leisureContent").addEventListener("click",function(ev){
+    var col=ev.target.closest("[data-collapse]");
+    if(col){
+      toggleCollapsed(col.dataset.collapse,col.dataset.collapseDef==="1");
+      var pp=activeProfile(); if(pp) renderLeisure(pp);
+      return;
+    }
     var btn=ev.target.closest("[data-leisure-use]");
     if(btn) useLeisureMinutes(+btn.dataset.leisureUse);
   });
@@ -3047,11 +3151,14 @@
     var idx=p.done.indexOf(id), total=flatLessons(p).length;
     if(idx===-1){
       p.done.push(id);
+      if(!p.doneLog) p.doneLog={};
+      p.doneLog[id]=dateKey(new Date());
       var bonus=leisureAwardLesson(p,id,new Date());
       toast("Aula feita! "+p.done.length+" de "+total+" ("+(total?Math.round(p.done.length/total*100):0)+"%)."+
         (bonus?" +"+bonus+" min de lazer 🎬":""));
     } else {
       p.done.splice(idx,1);
+      if(p.doneLog) delete p.doneLog[id];
       var reversed=leisureReverseLesson(p,id);
       toast("Aula desmarcada."+(reversed?" Bônus de "+reversed+" min de lazer estornado.":""));
     }
@@ -5141,7 +5248,7 @@
     var text="Desmarca todas as aulas feitas e apaga treinos, caderno de erros e diário deste perfil. Os módulos, as aulas cadastradas e suas respostas do passo a passo continuam aqui. Baixe um backup antes se quiser guardar o progresso atual.";
     askConfirm("Reiniciar o progresso de "+p.name+"?",text,function(){
       stopTicking();
-      p.done=[]; p.trainings=[];
+      p.done=[]; p.doneLog={}; p.trainings=[];
       p.errors=[]; p.studyLog={}; p.dayAnchor=null;
       p.pomodoro={ focus:p.pomodoro.focus, break:p.pomodoro.break, cycles:0, mode:"focus",
         remaining:p.pomodoro.focus*60, running:false, endAt:null };
