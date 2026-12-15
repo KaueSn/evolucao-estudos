@@ -415,6 +415,9 @@
   .today-review .error-main{min-width:150px}
   @media(max-width:860px){.today-meta{grid-template-columns:1fr 1fr}}
   @media(max-width:560px){.today-lesson{grid-template-columns:40px 1fr}.today-lesson .lesson-dur{display:none}}
+  /* páginas (menu do topo troca de página, igual ao Kaizen) */
+  .page-hidden{display:none!important}
+  #navLinks a.active{background:var(--blue);color:#fff;border-radius:999px}
   /* seções recolhíveis (diminuir/expandir) */
   .collapse-btn{flex:none;background:var(--bg2);border:1px solid var(--line);color:var(--muted);
     border-radius:99px;padding:5px 12px;font-size:.8rem;font-weight:700;cursor:pointer;min-height:32px}
@@ -610,14 +613,14 @@
   <div class="wrap nav-in">
     <span class="brand">NSL <span>Never Stop Learning</span></span>
     <span id="navLinks" hidden>
-      <a href="#hoje">Hoje</a>
-      <a href="#controle">Controle</a>
-      <a href="#estudo">Estudo</a>
-      <a href="#plano">Plano</a>
-      <a href="#aulas">Aulas</a>
-      <a href="#treinos">Treinos</a>
-      <a href="#revisoes">Revisões</a>
-      <a href="#meu-plano">Meu plano</a>
+      <a href="#hoje" data-page-link="hoje">Hoje</a>
+      <a href="#estudo" data-page-link="estudo">Estudo</a>
+      <a href="#plano" data-page-link="plano">Plano</a>
+      <a href="#aulas" data-page-link="aulas">Aulas</a>
+      <a href="#treinos" data-page-link="treinos">Treinos</a>
+      <a href="#revisoes" data-page-link="revisoes">Revisões</a>
+      <a href="#meu-plano" data-page-link="meu-plano">Meu plano</a>
+      <a href="#backup" data-page-link="backup">Backup</a>
     </span>
     <span class="nav-spacer"></span>
     <span class="saved"><i id="savedDot"></i><span id="savedLabel">Conta na nuvem</span></span>
@@ -773,7 +776,7 @@
       <button class="btn primary" type="button" id="cloudBannerBtn">Conectar à nuvem e sincronizar</button>
     </div>
 
-    <header class="hero">
+    <header class="hero" data-page="hoje">
       <div>
         <h1 id="heroTitle">Evolução do curso</h1>
         <p id="heroSub"></p>
@@ -792,19 +795,19 @@
       </div>
     </header>
 
-    <section class="panel today-panel" id="hoje" aria-label="O que estudar hoje">
+    <section class="panel today-panel" data-page="hoje" id="hoje" aria-label="O que estudar hoje">
       <div id="todayContent"></div>
     </section>
 
-    <section class="panel leisure-panel" id="lazer" aria-label="Banco de Tempo de Lazer">
+    <section class="panel leisure-panel" data-page="hoje" id="lazer" aria-label="Banco de Tempo de Lazer">
       <div id="leisureContent"></div>
     </section>
 
-    <section class="panel control-panel" id="controle" aria-label="Controle o que te controla">
+    <section class="panel control-panel" data-page="hoje" id="controle" aria-label="Controle o que te controla">
       <div id="controlContent"></div>
     </section>
 
-    <div class="stats">
+    <div class="stats" data-page="hoje">
       <div class="stat"><small>Aulas feitas</small><strong id="statDone">0</strong> <span id="statDoneSub">de 0</span></div>
       <div class="stat"><small>Restam</small><strong id="statLeft">0</strong> <span id="statLeftSub">aulas</span></div>
       <div class="stat"><small>Média dos treinos</small><strong id="statAvg">—</strong> <span id="statAvgSub">nenhum treino</span></div>
@@ -819,15 +822,15 @@
       </div>
     </div>
 
-    <section id="estudo">
+    <section id="estudo" data-page="estudo">
       <div class="duo">
         <div class="panel" id="nextPanel">
-          <h3>Próxima aula</h3>
+          <h3>Próxima aula <button class="collapse-btn" type="button" data-static-collapse="proxima-aula" aria-expanded="true">▾ diminuir</button></h3>
           <div id="nextContent"></div>
         </div>
 
         <div class="panel" id="pomoPanel">
-          <h3>Pomodoro</h3>
+          <h3>Pomodoro <button class="collapse-btn" type="button" data-static-collapse="pomodoro-painel" aria-expanded="true">▾ diminuir</button></h3>
           <div class="pomo" id="pomoBox">
             <div class="pomo-ring">
               <svg width="128" height="128" viewBox="0 0 128 128">
@@ -929,10 +932,10 @@
       </div>
       <div class="panel diary" id="diaryPanel">
         <div class="diary-head">
-          <h3>Diário de estudos</h3>
+          <h3>Diário de estudos <button class="collapse-btn" type="button" data-static-collapse="diario-estudos" aria-expanded="true">▾ diminuir</button></h3>
           <span class="chip green" id="diaryStreak">Sequência: <b>0 dias</b></span>
         </div>
-        <div class="diary-grid">
+        <div class="diary-grid" id="diaryGridWrap">
           <div class="diary-today">
             <strong id="diaryToday">0 min</strong>
             <p id="diaryMetaText">estudados hoje</p>
@@ -953,7 +956,7 @@
       </div>
     </section>
 
-    <section id="plano">
+    <section id="plano" data-page="plano">
       <div class="sec-head"><h2 id="planTitle">Plano até a prova</h2><p id="planSub"></p>
         <button class="collapse-btn" type="button" data-static-collapse="distribuicao-aulas" aria-expanded="true">▾ diminuir</button></div>
       <div id="planWrap">
@@ -963,11 +966,13 @@
       </div>
     </section>
 
-    <section id="aulas">
+    <section id="aulas" data-page="aulas">
       <div class="sec-head">
         <h2>Aulas do curso</h2>
         <p id="lessonsSub"></p>
+        <button class="collapse-btn" type="button" data-static-collapse="aulas-grade" aria-expanded="true">▾ diminuir</button>
       </div>
+      <div id="aulasWrap">
       <div class="tools">
         <input class="search" id="searchInput" type="search" placeholder="Buscar aula…" aria-label="Buscar aula">
         <button class="filter" type="button" data-filter="all" aria-pressed="true">Todas</button>
@@ -980,9 +985,10 @@
         <button class="btn small" type="button" id="bulkBtn">Colar lista de aulas</button>
       </div>
       <div id="modules"></div>
+      </div>
     </section>
 
-    <section id="treinos">
+    <section id="treinos" data-page="treinos">
       <div class="sec-head">
         <h2>Histórico de treinos</h2>
         <span style="display:flex;gap:8px;flex-wrap:wrap">
@@ -993,11 +999,13 @@
       <div class="history" id="history"></div>
     </section>
 
-    <section id="revisoes">
+    <section id="revisoes" data-page="revisoes">
       <div class="sec-head">
         <h2>Caderno de erros e revisões</h2>
         <p id="errorsSub">Errou, anota aqui — o site agenda a revisão</p>
+        <button class="collapse-btn" type="button" data-static-collapse="revisoes-caderno" aria-expanded="true">▾ diminuir</button>
       </div>
+      <div id="revisoesWrap">
       <div class="panel" style="margin-bottom:12px">
         <div class="error-form">
           <div class="field"><label for="errTopic">Tema que você errou</label>
@@ -1009,12 +1017,14 @@
         <p class="plan-note" style="margin:0">Revisão espaçada automática: <b>1 dia → 3 dias → 7 dias → 15 dias</b>. Cada vez que você revisar, toque em “Revisei” e o site agenda a próxima. É assim que o erro sai da cabeça de vez — e esses temas entram no texto do seu plano personalizado.</p>
       </div>
       <div id="errorsList"></div>
+      </div>
     </section>
 
-    <section id="meu-plano">
+    <section id="meu-plano" data-page="meu-plano">
       <div class="sec-head">
         <h2 id="wizardSectionTitle">Monte seu plano de estudos</h2>
         <p id="wizardSectionSub">Passo a passo dos prints e das informações para o plano personalizado</p>
+        <button class="collapse-btn" type="button" data-static-collapse="meu-plano-wizard" aria-expanded="true">▾ diminuir</button>
       </div>
 
       <div class="tabs" id="masterTabs" hidden>
@@ -1239,9 +1249,10 @@
       </div>
     </section>
 
-    <section id="backup">
-      <div class="sec-head"><h2>Perfis e backup</h2></div>
-      <div class="panel backup">
+    <section id="backup" data-page="backup">
+      <div class="sec-head"><h2>Perfis e backup</h2>
+        <button class="collapse-btn" type="button" data-static-collapse="backup-perfis" aria-expanded="true">▾ diminuir</button></div>
+      <div class="panel backup" id="backupWrap">
         <p>Com a conta na nuvem, seu progresso <b>sincroniza automaticamente</b> entre celular e computador — trocar de aparelho é só entrar com seu e-mail e senha. O backup em arquivo continua valendo como cópia extra de segurança: baixe de vez em quando e guarde num lugar seguro. Não compartilhe o arquivo com quem não deve ver seu perfil. <b id="lastBackupText"></b></p>
         <div class="btn-row">
           <button class="btn primary" type="button" id="exportBtn">Baixar backup do meu perfil</button>
@@ -3335,7 +3346,10 @@
   /* Minimizar seções fixas (histórico de treinos e playlists da música):
      mesmo estado lembrado das outras seções recolhíveis. */
   var STATIC_COLLAPSE_TARGETS={ "treinos-historico":["history"],
-    "musica-playlists":["musicInfoWrap"], "distribuicao-aulas":["planWrap"] };
+    "musica-playlists":["musicInfoWrap"], "distribuicao-aulas":["planWrap"],
+    "aulas-grade":["aulasWrap"], "revisoes-caderno":["revisoesWrap"],
+    "backup-perfis":["backupWrap"], "proxima-aula":["nextContent"],
+    "pomodoro-painel":["pomoBox"], "diario-estudos":["diaryGridWrap"] };
   function applyStaticCollapse(){
     document.querySelectorAll("[data-static-collapse]").forEach(function(btn){
       var key=btn.dataset.staticCollapse, c=isCollapsed(key,false);
@@ -3350,8 +3364,39 @@
     var btn=ev.target.closest("[data-static-collapse]");
     if(!btn) return;
     toggleCollapsed(btn.dataset.staticCollapse,false);
-    applyStaticCollapse();
-  });
+    
+  /* Páginas: o menu do topo troca de página (igual ao Kaizen), em vez de
+     rolar uma tela infinita. A página fica no endereço (#aulas, #treinos…)
+     para o botão voltar e os links internos funcionarem. */
+  var PAGES=["hoje","estudo","plano","aulas","treinos","revisoes","meu-plano","backup"];
+  var PAGE_ALIASES={ "controle":"hoje", "lazer":"hoje", "":"hoje" };
+  function currentPage(){
+    var h=(location.hash||"").replace(/^#/,"");
+    if(PAGE_ALIASES[h]) return PAGE_ALIASES[h];
+    return PAGES.indexOf(h)!==-1?h:"hoje";
+  }
+  function showPage(){
+    var page=currentPage();
+    document.querySelectorAll("[data-page]").forEach(function(el){
+      el.classList.toggle("page-hidden",el.dataset.page!==page);
+    });
+    document.querySelectorAll("[data-page-link]").forEach(function(a){
+      a.classList.toggle("active",a.dataset.pageLink===page);
+    });
+  }
+  window.addEventListener("hashchange",function(){ showPage(); window.scrollTo(0,0); });
+  /* Meu plano: envolve o conteúdo (depois do cabeçalho) para o minimizar */
+  (function(){
+    var sec=$("meu-plano"); if(!sec||$("meuPlanoWrap")) return;
+    var wrap=document.createElement("div"); wrap.id="meuPlanoWrap";
+    var head=sec.querySelector(".sec-head");
+    while(head.nextSibling) wrap.appendChild(head.nextSibling);
+    sec.appendChild(wrap);
+    STATIC_COLLAPSE_TARGETS["meu-plano-wizard"]=["meuPlanoWrap"];
+  })();
+  applyStaticCollapse();
+  showPage();
+});
   applyStaticCollapse();
 
   $("bulkBtn").addEventListener("click",function(){ openBulk(); });
