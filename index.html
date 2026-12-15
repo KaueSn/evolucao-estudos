@@ -5635,7 +5635,10 @@
   function stateHash(state){
     var copy=JSON.parse(JSON.stringify(state));
     delete copy.updatedAt;
-    if(copy.pomodoro){ delete copy.pomodoro.remaining; delete copy.pomodoro.endAt; delete copy.pomodoro.running; }
+    /* Pomodoro rodando entra no hash (running/endAt) para iniciar, pausar e
+       retomar sincronizarem na hora — é o que alimenta o tempo ao vivo no
+       Kaizen. Só o remaining fica fora, porque ele muda a cada segundo. */
+    if(copy.pomodoro){ delete copy.pomodoro.remaining; }
     return JSON.stringify(copy);
   }
   function linkedProfile(){
