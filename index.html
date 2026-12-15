@@ -1914,6 +1914,7 @@
       expanded:(Array.isArray(raw.expanded)?raw.expanded:[]).filter(function(id){ return modules.some(function(m){ return m.id===id; }); }),
       spotifyItems:raw.spotifyItems,
       leisure:raw.leisure,
+      control:raw.control,
       spotifySelectedId:typeof raw.spotifySelectedId==="string"?raw.spotifySelectedId:"",
       createdAt:typeof raw.createdAt==="string"?raw.createdAt:undefined
     });
