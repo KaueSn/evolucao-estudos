@@ -954,10 +954,13 @@
     </section>
 
     <section id="plano">
-      <div class="sec-head"><h2 id="planTitle">Plano até a prova</h2><p id="planSub"></p></div>
-      <div class="plan" id="planGrid"></div>
-      <div class="schedule" id="planSchedule"></div>
-      <p class="plan-note" id="planNote"></p>
+      <div class="sec-head"><h2 id="planTitle">Plano até a prova</h2><p id="planSub"></p>
+        <button class="collapse-btn" type="button" data-static-collapse="distribuicao-aulas" aria-expanded="true">▾ diminuir</button></div>
+      <div id="planWrap">
+        <div class="plan" id="planGrid"></div>
+        <div class="schedule" id="planSchedule"></div>
+        <p class="plan-note" id="planNote"></p>
+      </div>
     </section>
 
     <section id="aulas">
@@ -3332,7 +3335,7 @@
   /* Minimizar seções fixas (histórico de treinos e playlists da música):
      mesmo estado lembrado das outras seções recolhíveis. */
   var STATIC_COLLAPSE_TARGETS={ "treinos-historico":["history"],
-    "musica-playlists":["musicInfoWrap"] };
+    "musica-playlists":["musicInfoWrap"], "distribuicao-aulas":["planWrap"] };
   function applyStaticCollapse(){
     document.querySelectorAll("[data-static-collapse]").forEach(function(btn){
       var key=btn.dataset.staticCollapse, c=isCollapsed(key,false);
