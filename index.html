@@ -1444,8 +1444,8 @@
   /* ---------- Modelo do curso C-Pro R (87 aulas) ---------- */
   function aulas(n){ var a=[]; for(var i=1;i<=n;i++) a.push(["Aula "+i,null]); return a; }
   var CPRO_TEMPLATE = [
-    { title:"Comece por Aqui: Boas-Vindas e Materiais", lessons:aulas(3) },
-    { title:"Prospecção e Relacionamento com a Pessoa Investidora", lessons:aulas(11) },
+    { title:"Módulo 00 · Comece por Aqui: Boas-Vindas e Materiais", lessons:aulas(3) },
+    { title:"Módulo 01 · Prospecção e Relacionamento com a Pessoa Investidora", lessons:aulas(11) },
     { title:"Módulo 02 · Análise de Informações do Cliente", lessons:aulas(5) },
     { title:"Módulo 03 · Indicação de Investimentos", lessons:[
       ["Introdução Módulo 3",1],["Risco de Liquidez, Mercado e Crédito: Rating de Crédito",14],
@@ -1481,7 +1481,7 @@
       ["Análise de Risco de Uma Carteira",8],["Diversificação",11],
       ["Desvio Padrão e Beta",14],["Índices de Sharpe e Treynor",10]
     ]},
-    { title:"Reta Final · Pré-Provas e Encerramento", lessons:[
+    { title:"Módulo 05 · Reta Final — Revisão, Pré-Provas e Encerramento", lessons:[
       ["Pré-Prova C-PRO R - 17.08.26",44],["Pré-Prova C-PRO R - 31.08.26",44],
       ["Pré-Prova C-PRO R - 07.09.26",35],["Pré-Prova C-PRO R - 15.09.26",20],
       ["Pré-Prova C-PRO R - 27.10.26",18],["Pré-Prova C-PRO R - 01.12.26",17],
@@ -1900,7 +1900,11 @@
         return { id:lid, title:str(l.title,300)||"Aula sem nome",
           minutes:(l.minutes==null||isNaN(+l.minutes)||+l.minutes<=0)?null:Math.min(1440,Math.round(+l.minutes)) };
       }).filter(Boolean);
-      return { id:mid, title:str(m.title,200)||"Módulo sem nome", lessons:lessons };
+      /* Numeração oficial: Comece por Aqui = Módulo 00, Prospecção = 01 */
+      var officialTitle={ "cpro-m0":"Módulo 00 · Comece por Aqui: Boas-Vindas e Materiais",
+        "cpro-m1":"Módulo 01 · Prospecção e Relacionamento com a Pessoa Investidora",
+        "cpro-m5":"Módulo 05 · Reta Final — Revisão, Pré-Provas e Encerramento" }[mid];
+      return { id:mid, title:officialTitle||str(m.title,200)||"Módulo sem nome", lessons:lessons };
     }).filter(Boolean);
     var p=makeProfile({
       id:(typeof raw.id==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(raw.id))?raw.id:undefined,
