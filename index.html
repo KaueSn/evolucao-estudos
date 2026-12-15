@@ -3270,12 +3270,7 @@
       p.doneLog[id]=dateKey(new Date());
       var bonus=leisureAwardLesson(p,id,new Date());
       toast("Aula feita! "+p.done.length+" de "+total+" ("+(total?Math.round(p.done.length/total*100):0)+"%)."+
-        (bonus?" +"+bonus+" min de lazer 🎬":"")+
-      (record.durationMin>0
-        ? (diaryAdded<record.durationMin
-            ? " Diário: +"+diaryAdded+" min novos ("+(record.durationMin-diaryAdded)+" já contados, sem duplicar)."
-            : " Diário: +"+diaryAdded+" min.")
-        : ""));
+        (bonus?" +"+bonus+" min de lazer 🎬":""));
     } else {
       p.done.splice(idx,1);
       if(p.doneLog) delete p.doneLog[id];
@@ -4476,7 +4471,12 @@
     toast((percent<70
       ? "Treino salvo: "+percent+"%. Marcado para revisar — vale voltar nessa aula."
       : "Treino salvo: "+percent+"%. Bom trabalho!")+
-      (bonus?" +"+bonus+" min de lazer 🎬":""));
+      (bonus?" +"+bonus+" min de lazer 🎬":"")+
+      (record.durationMin>0
+        ? (diaryAdded<record.durationMin
+            ? " Diário: +"+diaryAdded+" min novos ("+(record.durationMin-diaryAdded)+" já contados, sem duplicar)."
+            : " Diário: +"+diaryAdded+" min.")
+        : ""));
   });
   document.addEventListener("keydown",function(ev){
     if(ev.key==="Escape"){
