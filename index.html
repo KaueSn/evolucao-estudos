@@ -855,6 +855,7 @@
         <div class="spotify-head">
           <h3>Música para estudar</h3>
           <div class="spotify-head-actions">
+            <button class="collapse-btn" type="button" data-static-collapse="musica-playlists" aria-expanded="true">▾ diminuir</button>
             <a class="btn spotify-btn" id="musicAppBtn" href="spotify:album:52y4eH4yaLDxjBaR62q9R2">
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 8.2v7.6L16.4 12z" fill="currentColor"/></svg>
               <span id="musicAppLabel">Tocar inteira no app do Spotify</span>
@@ -864,6 +865,7 @@
             </button>
           </div>
         </div>
+        <div id="musicInfoWrap">
         <div class="spotify-explain" id="musicExplain">
           <p>🎧 <b class="yt">YouTube Music</b> toca inteira aqui e pausa no cronômetro · <b class="full">Spotify</b> sem Premium só preview — botão verde toca inteira no app.</p>
           <details class="music-how">
@@ -894,6 +896,7 @@
             <button class="btn" type="button" id="spotifyAddCancel">Cancelar</button>
           </div>
         </form>
+        </div>
         <div class="spotify-player" id="spotifyPlayer" hidden>
           <div id="spotifyEmbedMount"></div>
           <div class="music-embed-error" id="musicEmbedError" hidden role="alert">
@@ -979,7 +982,10 @@
     <section id="treinos">
       <div class="sec-head">
         <h2>Histórico de treinos</h2>
-        <button class="btn small primary" type="button" id="addTrainingBtn">+ Registrar treino</button>
+        <span style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="collapse-btn" type="button" data-static-collapse="treinos-historico" aria-expanded="true">▾ diminuir</button>
+          <button class="btn small primary" type="button" id="addTrainingBtn">+ Registrar treino</button>
+        </span>
       </div>
       <div class="history" id="history"></div>
     </section>
@@ -3323,6 +3329,28 @@
     }
   });
   $("addModuleBtn").addEventListener("click",function(){ openModule(null); });
+  /* Minimizar seções fixas (histórico de treinos e playlists da música):
+     mesmo estado lembrado das outras seções recolhíveis. */
+  var STATIC_COLLAPSE_TARGETS={ "treinos-historico":["history"],
+    "musica-playlists":["musicInfoWrap"] };
+  function applyStaticCollapse(){
+    document.querySelectorAll("[data-static-collapse]").forEach(function(btn){
+      var key=btn.dataset.staticCollapse, c=isCollapsed(key,false);
+      btn.textContent=c?"▸ expandir":"▾ diminuir";
+      btn.setAttribute("aria-expanded",String(!c));
+      (STATIC_COLLAPSE_TARGETS[key]||[]).forEach(function(id){
+        var el=$(id); if(el) el.hidden=c;
+      });
+    });
+  }
+  document.addEventListener("click",function(ev){
+    var btn=ev.target.closest("[data-static-collapse]");
+    if(!btn) return;
+    toggleCollapsed(btn.dataset.staticCollapse,false);
+    applyStaticCollapse();
+  });
+  applyStaticCollapse();
+
   $("bulkBtn").addEventListener("click",function(){ openBulk(); });
 
   /* ---------- Render: histórico de treinos ---------- */
