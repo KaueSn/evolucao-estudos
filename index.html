@@ -117,6 +117,25 @@
   .ring-center small{color:var(--muted);font-weight:700;margin-top:4px}
 
   /* banco de tempo de lazer */
+
+  .control-panel{margin-top:14px;background:linear-gradient(135deg,rgba(220,38,38,.18),#0b0b0f 58%);border-color:rgba(248,113,113,.45)}
+  .control-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .control-head h2{margin:0;font-size:1.3rem;letter-spacing:.04em}
+  .control-head h2 span{color:#f87171}
+  .control-head p{margin:5px 0 0;color:var(--muted);line-height:1.55;max-width:40rem}
+  .control-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  @media(max-width:640px){.control-grid{grid-template-columns:1fr}}
+  .control-col{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:13px;padding:13px 15px}
+  .control-col h3{margin:0 0 9px;font-size:.95rem;letter-spacing:.03em}
+  .control-col.good h3{color:var(--green)} .control-col.bad h3{color:#f87171}
+  .control-col ul{margin:0;padding-left:18px;color:var(--muted);line-height:1.7;font-size:.93rem}
+  .control-today{margin-top:14px}
+  .control-today h3{margin:0 0 4px;font-size:1rem}
+  .control-today p{margin:0 0 10px;color:var(--muted);font-size:.92rem;line-height:1.55}
+  .habit-row{display:flex;flex-wrap:wrap;gap:8px}
+  .habit-btn{border:1px solid var(--line);background:var(--bg2);color:var(--muted);border-radius:999px;padding:9px 14px;font-weight:700;font-size:.9rem;min-height:42px}
+  .habit-btn[aria-pressed="true"]{border-color:var(--green);background:var(--green-dim);color:var(--text)}
+  .control-note{margin:12px 0 0;color:var(--faint);font-size:.86rem;line-height:1.55}
   .leisure-panel{margin-top:14px;background:linear-gradient(135deg,rgba(37,99,235,.16),var(--card) 55%);border-color:rgba(59,130,246,.4)}
   .leisure-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
   .leisure-head h2{margin:0;font-size:1.25rem}
@@ -592,6 +611,7 @@
     <span class="brand">Evolução <span>dos Estudos</span></span>
     <span id="navLinks" hidden>
       <a href="#hoje">Hoje</a>
+      <a href="#controle">Controle</a>
       <a href="#estudo">Estudo</a>
       <a href="#plano">Plano</a>
       <a href="#aulas">Aulas</a>
@@ -778,6 +798,10 @@
 
     <section class="panel leisure-panel" id="lazer" aria-label="Banco de Tempo de Lazer">
       <div id="leisureContent"></div>
+    </section>
+
+    <section class="panel control-panel" id="controle" aria-label="Controle o que te controla">
+      <div id="controlContent"></div>
     </section>
 
     <div class="stats">
@@ -2979,6 +3003,65 @@
     var btn=ev.target.closest("[data-leisure-use]");
     if(btn) useLeisureMinutes(+btn.dataset.leisureUse);
   });
+
+  /* ---------- Controle o que te controla: hábitos que curam x apodrecem ---------- */
+  var CONTROL_HABITS=[
+    {id:"sol",label:"☀️ Sol da manhã antes das telas"},
+    {id:"caminhar",label:"🚶 Caminhar ao ar livre sem fone"},
+    {id:"silencio",label:"🤫 15 min em silêncio"},
+    {id:"celular",label:"📵 Celular em outro cômodo ao estudar"},
+    {id:"livro",label:"📖 Ler um livro físico"},
+    {id:"escrever",label:"✍️ Escrever os pensamentos no papel"},
+    {id:"foco",label:"🎯 Uma coisa só, num projeto só"},
+    {id:"sono",label:"🌙 Telas guardadas às 21h"}
+  ];
+  function ensureControl(p){
+    if(!p.control||typeof p.control!=="object") p.control={days:{}};
+    if(!p.control.days||typeof p.control.days!=="object") p.control.days={};
+    return p.control;
+  }
+  function renderControl(p){
+    var box=$("controlContent"); if(!box||!p) return;
+    var ctl=ensureControl(p), todayKey=dateKey(new Date());
+    var done=Array.isArray(ctl.days[todayKey])?ctl.days[todayKey]:[];
+    var collapsed=isCollapsed("control-panel",false);
+    box.innerHTML=
+      '<div class="control-head"><div><h2>CONTROLE <span>O QUE TE CONTROLA</span></h2>'+
+      '<p>Para melhorar a cada dia mais: hábitos que <b>curam o cérebro</b> — foco, clareza e dopamina no lugar certo — contra os que <b>apodrecem</b> a atenção. Você escolhe quem segura os fios.</p></div>'+
+      collapseBtn("control-panel",false)+'</div>'+
+      '<div'+(collapsed?" hidden":"")+'>'+
+      '<div class="control-grid">'+
+      '<div class="control-col good"><h3>🟢 CURA</h3><ul>'+
+      '<li>Ler um livro físico</li><li>Caminhar ao ar livre sem fone</li><li>Sono regular (21h telas fora, 5h30 de pé)</li>'+
+      '<li>Sol da manhã antes das telas</li><li>15 minutos em silêncio</li><li>Conversa profunda, sem pressa</li>'+
+      '<li>Musculação ou exercício</li><li>Escrever os pensamentos no papel</li><li>Uma coisa só, num projeto só</li>'+
+      '</ul></div>'+
+      '<div class="control-col bad"><h3>🔴 APODRECE</h3><ul>'+
+      '<li>Vídeos curtos em velocidade 2x</li><li>3h ou mais de Reels/TikToks</li><li>Rolar a tela na cama após meia-noite</li>'+
+      '<li>Notificações a cada 3 minutos</li><li>40+ abas abertas no navegador</li><li>Café depois das 14h</li>'+
+      '<li>Comprar livros e não ler</li><li>Discutir com estranhos na internet</li><li>Day trade ou apostas no celular</li>'+
+      '</ul></div></div>'+
+      '<div class="control-today"><h3>Hoje eu já fiz ('+done.length+' de '+CONTROL_HABITS.length+')</h3>'+
+      '<p>Marca o que você já cumpriu hoje. Amanhã a lista zera — melhoria é 1% por dia, todo dia.</p>'+
+      '<div class="habit-row">'+CONTROL_HABITS.map(function(h){
+        var on=done.indexOf(h.id)>=0;
+        return '<button class="habit-btn" type="button" data-habit="'+h.id+'" aria-pressed="'+on+'">'+(on?"✓ ":"")+h.label+'</button>';
+      }).join("")+'</div>'+
+      '<p class="control-note">Inspirado no infográfico de hábitos que você guarda: os percentuais dele são ilustrativos, mas a direção é real — sono, luz, movimento e foco único restauram a atenção; vídeo curto em série e tela na cama drenam. O Banco de Tempo de Lazer aqui em cima é o seu regulador: lazer conquistado estudando, não roubado pela rolagem.</p>'+
+      '</div></div>';
+  }
+  $("controlContent").addEventListener("click",function(ev){
+    var col=ev.target.closest("[data-collapse]");
+    if(col){ toggleCollapsed(col.dataset.collapse,col.dataset.collapseDef==="1"); var pp=activeProfile(); if(pp) renderControl(pp); return; }
+    var btn=ev.target.closest("[data-habit]"); if(!btn) return;
+    var p=activeProfile(); if(!p) return;
+    var ctl=ensureControl(p), todayKey=dateKey(new Date());
+    if(!Array.isArray(ctl.days[todayKey])) ctl.days[todayKey]=[];
+    var arr=ctl.days[todayKey], i=arr.indexOf(btn.dataset.habit);
+    if(i>=0) arr.splice(i,1); else { arr.push(btn.dataset.habit); toast("Hábito marcado ✓ Controle é isso: um por vez, todo dia."); }
+    saveStore(); renderControl(p);
+  });
+
   function renderPlan(p){
     var grid=$("planGrid"), schedule=$("planSchedule"), note=$("planNote");
     schedule.innerHTML=""; note.textContent="";
@@ -3163,7 +3246,7 @@
       toast("Aula desmarcada."+(reversed?" Bônus de "+reversed+" min de lazer estornado.":""));
     }
     saveStore();
-    renderSummary(p); renderNext(p); renderToday(p); renderLeisure(p); renderPlan(p); renderModules(p);
+    renderSummary(p); renderNext(p); renderToday(p); renderLeisure(p); renderControl(p); renderPlan(p); renderModules(p);
   }
   function handleDataAction(action){
     if(action==="bulk") openBulk();
@@ -3261,7 +3344,7 @@
       askConfirm("Excluir treino?","Esse registro sai do histórico e da média. Não dá para desfazer (a não ser importando um backup).",function(){
         leisureReverseTraining(p,del.dataset.deleteTraining);
         p.trainings=p.trainings.filter(function(x){ return x.id!==del.dataset.deleteTraining; });
-        saveStore(); renderSummary(p); renderToday(p); renderLeisure(p); renderModules(p); renderHistory(p);
+        saveStore(); renderSummary(p); renderToday(p); renderLeisure(p); renderControl(p); renderModules(p); renderHistory(p);
         toast("Treino excluído.");
       });
     }
@@ -4296,7 +4379,7 @@
     } else p.trainings.push(record);
     var bonus=leisureAwardTraining(p,record);
     saveStore(); closeTraining();
-    renderSummary(p); renderToday(p); renderLeisure(p); renderModules(p); renderHistory(p);
+    renderSummary(p); renderToday(p); renderLeisure(p); renderControl(p); renderModules(p); renderHistory(p);
     toast((percent<70
       ? "Treino salvo: "+percent+"%. Marcado para revisar — vale voltar nessa aula."
       : "Treino salvo: "+percent+"%. Bom trabalho!")+
