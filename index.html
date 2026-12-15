@@ -3364,7 +3364,8 @@
     var btn=ev.target.closest("[data-static-collapse]");
     if(!btn) return;
     toggleCollapsed(btn.dataset.staticCollapse,false);
-    
+    applyStaticCollapse();
+  });
   /* Páginas: o menu do topo troca de página (igual ao Kaizen), em vez de
      rolar uma tela infinita. A página fica no endereço (#aulas, #treinos…)
      para o botão voltar e os links internos funcionarem. */
@@ -3396,8 +3397,6 @@
   })();
   applyStaticCollapse();
   showPage();
-});
-  applyStaticCollapse();
 
   $("bulkBtn").addEventListener("click",function(){ openBulk(); });
 
