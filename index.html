@@ -2607,8 +2607,7 @@
     }
     if(p.examDate){
       var diff=daysBetweenKeys(todayKey,p.examDate);
-      if(diff===1) return { kind:"leve", isCustom:false };
-      if(diff===2||diff===3) return { kind:"simulado", isCustom:false };
+      if(diff===1) return { kind:"simulado", isCustom:false };
     }
     return { kind:"content", isCustom:false };
   }
@@ -2621,7 +2620,7 @@
       });
       if(contentItem&&contentItem.to) return contentItem.to;
     }
-    return addDaysKey(p.examDate,-4);
+    return addDaysKey(p.examDate,-2);
   }
   function countStudyDays(fromKey,toKey,cfg,isCustom){
     if(!fromKey||!toKey||toKey<fromKey) return 0;
