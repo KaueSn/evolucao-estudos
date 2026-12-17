@@ -613,6 +613,7 @@
   <div class="wrap nav-in">
     <span class="brand">NSL <span>Never Stop Learning</span></span>
     <span id="navLinks" hidden>
+      <a href="#inicio" data-page-link="inicio">Início</a>
       <a href="#hoje" data-page-link="hoje">Hoje</a>
       <a href="#estudo" data-page-link="estudo">Estudo</a>
       <a href="#plano" data-page-link="plano">Plano</a>
@@ -775,6 +776,27 @@
       <p><b>Você está numa conta salva só neste aparelho.</b> Conecte à nuvem com e-mail e senha para ver o mesmo progresso no celular e no computador — ao entrar, o site oferece importar tudo o que já está aqui, sem apagar nada.</p>
       <button class="btn primary" type="button" id="cloudBannerBtn">Conectar à nuvem e sincronizar</button>
     </div>
+
+    <section class="panel" data-page="inicio" id="inicio" aria-label="Página principal">
+      <h2 style="margin-top:0">NSL — Never Stop Learning</h2>
+      <p class="muted">Sua página principal de estudos. O foco atual continua sendo a <b>C-Pro R</b> — esta página só organiza o que vem depois, sem mexer no seu plano, aulas, treinos ou Banco de Lazer.</p>
+      <div class="stats">
+        <div class="stat"><small>🎯 Foco agora</small><strong>C-Pro R</strong> <span>prova 21/12/2026</span><br><a href="#hoje">Ir para Hoje →</a></div>
+        <div class="stat"><small>🎓 Faculdade</small><strong>Administração online</strong> <span>estudo de universidade custo-benefício em andamento</span></div>
+        <div class="stat"><small>🌎 Inglês</small><strong>Aprender rápido</strong> <span>estudo de cursos e método em andamento</span></div>
+        <div class="stat"><small>📚 Depois da prova</small><strong>Novos planos</strong> <span>faculdade + inglês entram aqui sem atrapalhar a C-Pro R</span></div>
+      </div>
+      <h3>Mapa de cursos e preparação</h3>
+      <p class="muted">Embasamento do que fazer depois da C-Pro R, em ordem de prioridade para virar referência em assessoria. Cada curso entra com preparação própria aqui no NSL quando chegar a hora — sem roubar foco da prova atual.</p>
+      <div class="stats">
+        <div class="stat"><small>1 · Agora</small><strong>C-Pro R</strong> <span>credenciamento de assessor · prova 21/12/2026</span></div>
+        <div class="stat"><small>2 · Base</small><strong>Administração online</strong> <span>diploma + nome no currículo · escolha da universidade em estudo</span></div>
+        <div class="stat"><small>3 · Base</small><strong>Inglês</strong> <span>conversação profissional · método rápido em estudo</span></div>
+        <div class="stat"><small>4 · Carreira</small><strong>CEA / CFP®</strong> <span>especialização em investimentos e planejamento financeiro, após experiência na EQI</span></div>
+        <div class="stat"><small>5 · Ferramentas</small><strong>Excel e dados</strong> <span>planilhas, análise de carteira e automação no dia a dia</span></div>
+        <div class="stat"><small>6 · Autoridade</small><strong>Comunicação e vendas</strong> <span>prospecção, oratória e conteúdo com compliance</span></div>
+      </div>
+    </section>
 
     <header class="hero" data-page="hoje">
       <div>
@@ -3150,8 +3172,12 @@
         '<p>Use o tempo restante para revisão dos erros e simulados cronometrados.</p></div>';
       return;
     }
-    var estMinutes=remaining.reduce(function(s,l){ return s+(l.minutes||20); },0);
-    var unknown=remaining.some(function(l){ return !l.minutes; });
+    /* Conteúdo e simulados são coisas diferentes: pré-provas/simulados não
+       entram na distribuição de aulas — eles ficam para a véspera. */
+    var contentRemaining=remaining.filter(function(l){ return !isSimuladoLesson(l); });
+    var simuladoRemaining=remaining.filter(isSimuladoLesson);
+    var estMinutes=contentRemaining.reduce(function(s,l){ return s+(l.minutes||20); },0);
+    var unknown=contentRemaining.some(function(l){ return !l.minutes; });
     var exam=examDateTime(p);
     var today2=new Date(); today2.setHours(0,0,0,0);
     /* previsão de término estudando nos dias escolhidos */
@@ -3160,43 +3186,78 @@
       if(cfg.dias.indexOf(cursor.getDay())!==-1){ acc+=cfg.capacity; if(acc>=estMinutes) finish=new Date(cursor); }
       cursor.setDate(cursor.getDate()+1);
     }
-    /* ritmo necessário até a prova, reservando os 2 últimos dias */
+    /* Ritmo até a prova: conteúdo fecha dois dias antes (no caso de prova
+       na segunda, aulas até sábado) e a véspera fica só para simulados. */
     var requiredText="Defina a data da prova no perfil para calcular o ritmo necessário.";
-    var reserveText="Reserve os últimos dias para simulados completos e revisão dos erros.";
+    var reserveText="Reserve a véspera para simulados completos e revisão dos erros.";
+    var contentDeadline=null, reserveStart=null, studyDays=0, perDay=0;
     if(exam){
       var examDay=new Date(exam); examDay.setHours(0,0,0,0);
-      var reserveStart=new Date(examDay); reserveStart.setDate(reserveStart.getDate()-2);
-      var studyDays=0, c=new Date(today2);
-      while(c<reserveStart){ if(cfg.dias.indexOf(c.getDay())!==-1) studyDays++; c.setDate(c.getDate()+1); }
+      reserveStart=new Date(examDay); reserveStart.setDate(reserveStart.getDate()-1);
+      contentDeadline=new Date(examDay); contentDeadline.setDate(contentDeadline.getDate()-2);
+      var c=new Date(today2);
+      while(c<=contentDeadline){ if(cfg.dias.indexOf(c.getDay())!==-1) studyDays++; c.setDate(c.getDate()+1); }
       if(studyDays>0){
-        var perDay=estMinutes/studyDays;
-        requiredText="≈ "+fmtHours(perDay)+" por dia de estudo ("+studyDays+" dias úteis até a reta final) para fechar o conteúdo a tempo.";
+        perDay=estMinutes/studyDays;
+        requiredText="≈ "+fmtHours(perDay)+" por dia de estudo ("+studyDays+" dia(s) até "+fmtDay(contentDeadline)+") para fechar o conteúdo a tempo.";
         if(perDay>cfg.capacity*1.15) requiredText+=" Isso é mais que suas "+String(cfg.hours).replace(".",",")+"h/dia atuais — vale aumentar o ritmo ou priorizar os temas que mais caem.";
+        else finish=new Date(contentDeadline);
       } else requiredText="A prova está muito perto: priorize revisão, questões e os temas que mais caem.";
-      reserveText="De "+fmtDay(reserveStart)+" até a prova: só simulados, revisão dos erros e descanso. Nada de conteúdo novo.";
+      reserveText=fmtDay(reserveStart)+": só simulados (pré-provas), revisão dos erros e descanso. Nada de conteúdo novo.";
     }
-    var lessonsPerDay=Math.max(1,Math.round(remaining.length/Math.max(1,Math.ceil(estMinutes/cfg.capacity))));
+    var lessonsPerDay=contentRemaining.length?Math.max(1,Math.round(contentRemaining.length/Math.max(1,studyDays||Math.ceil(estMinutes/cfg.capacity)))):0;
     grid.innerHTML=
       '<div class="plan-item today"><span class="when">Ritmo sugerido</span><h4>≈ '+lessonsPerDay+' aulas por dia de estudo</h4>'+
-        '<p>'+remaining.length+' aulas restantes · ≈ '+fmtHours(estMinutes)+(unknown?" (estimado p/ aulas sem duração)":" de vídeo")+' no total.</p></div>'+
+        '<p>'+contentRemaining.length+' aulas de conteúdo restantes · ≈ '+fmtHours(estMinutes)+(unknown?" (estimado p/ aulas sem duração)":" de vídeo")+' no total.'+(simuladoRemaining.length?' Mais '+simuladoRemaining.length+' pré-prova(s) para a véspera.':"")+'</p></div>'+
       '<div class="plan-item"><span class="when">Previsão de fechar o conteúdo</span><h4>'+(finish?esc(fmtDay(finish)):"—")+'</h4>'+
         '<p>Estudando '+String(cfg.hours).replace(".",",")+'h nos dias que você escolheu, a partir de hoje.</p></div>'+
       '<div class="plan-item"><span class="when">Ritmo até a prova</span><h4>'+(exam?esc(fmtDay(exam)):"Sem data definida")+'</h4><p>'+esc(requiredText)+'</p></div>'+
       '<div class="plan-item exam"><span class="when">Reta final</span><h4>Simulados e revisão</h4><p>'+esc(reserveText)+'</p></div>';
-    /* próximos 5 dias de estudo */
-    var rows=[], idx=0, day=new Date(today2), guard=0;
-    while(rows.length<5 && idx<remaining.length && guard<60){
-      guard++;
-      if(cfg.dias.indexOf(day.getDay())!==-1){
+    /* Distribuição do conteúdo: com prova perto, espalha de forma pareja
+       pelos dias de estudo até o prazo (aulas também no sábado, quando ele
+       é dia de estudo), em vez de encher os primeiros dias e esvaziar o
+       fim. Longe da prova, mostra os próximos 5 dias na capacidade cheia. */
+    var rows=[], idx=0;
+    var nearExam=exam&&contentDeadline&&studyDays>0&&studyDays<=10&&perDay<=cfg.capacity;
+    if(nearExam){
+      var studyDates=[], dc=new Date(today2);
+      while(dc<=contentDeadline){
+        if(cfg.dias.indexOf(dc.getDay())!==-1) studyDates.push(new Date(dc));
+        dc.setDate(dc.getDate()+1);
+      }
+      var minsLeft=estMinutes;
+      studyDates.forEach(function(d,di){
+        var daysLeft=studyDates.length-di;
+        var target=di===studyDates.length-1?minsLeft:Math.ceil(minsLeft/daysLeft);
         var mins=0, titles=[];
-        while(idx<remaining.length && (titles.length===0 || mins+(remaining[idx].minutes||20)<=cfg.capacity)){
-          mins+=remaining[idx].minutes||20;
-          titles.push(remaining[idx].title);
+        while(idx<contentRemaining.length&&(titles.length===0||mins<target)){
+          mins+=contentRemaining[idx].minutes||20;
+          titles.push(contentRemaining[idx].title);
           idx++;
         }
-        rows.push({ date:new Date(day), titles:titles, mins:mins });
+        minsLeft-=mins;
+        if(titles.length) rows.push({ date:d, titles:titles, mins:mins });
+      });
+      if(simuladoRemaining.length&&reserveStart>=today2){
+        rows.push({ date:new Date(reserveStart),
+          titles:["Simulados do módulo final: "+simuladoRemaining.map(function(l){ return l.title; }).join(" · ")+" — cronometrados, com revisão dos erros em seguida. Sem conteúdo novo."],
+          mins:simuladoRemaining.reduce(function(s,l){ return s+(l.minutes||20); },0) });
       }
-      day.setDate(day.getDate()+1);
+    } else {
+      var day=new Date(today2), guard=0;
+      while(rows.length<5 && idx<contentRemaining.length && guard<60){
+        guard++;
+        if(cfg.dias.indexOf(day.getDay())!==-1){
+          var mins2=0, titles2=[];
+          while(idx<contentRemaining.length && (titles2.length===0 || mins2+(contentRemaining[idx].minutes||20)<=cfg.capacity)){
+            mins2+=contentRemaining[idx].minutes||20;
+            titles2.push(contentRemaining[idx].title);
+            idx++;
+          }
+          rows.push({ date:new Date(day), titles:titles2, mins:mins2 });
+        }
+        day.setDate(day.getDate()+1);
+      }
     }
     schedule.innerHTML=rows.map(function(r){
       return '<div class="schedule-row"><strong>'+esc(fmtDay(r.date))+'</strong><p>'+
@@ -3368,7 +3429,7 @@
   /* Páginas: o menu do topo troca de página (igual ao Kaizen), em vez de
      rolar uma tela infinita. A página fica no endereço (#aulas, #treinos…)
      para o botão voltar e os links internos funcionarem. */
-  var PAGES=["hoje","estudo","plano","aulas","treinos","revisoes","meu-plano","backup"];
+  var PAGES=["inicio","hoje","estudo","plano","aulas","treinos","revisoes","meu-plano","backup"];
   var PAGE_ALIASES={ "controle":"hoje", "lazer":"hoje", "":"hoje" };
   function currentPage(){
     var h=(location.hash||"").replace(/^#/,"");
