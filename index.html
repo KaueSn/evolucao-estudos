@@ -2843,7 +2843,7 @@
         '<div class="stat"><small>Meta de hoje</small><strong>'+(metaMin>0?"≈ "+fmtHours(metaMin):"—")+'</strong></div>'+
         '<div class="stat"><small>Pomodoros</small><strong>'+(pomos?"≈ "+pomos:"—")+'</strong> <span>de '+focusMin+' min</span></div>'+
         '<div class="stat"><small>Já estudado hoje</small><strong>'+fmtHours(diaryToday)+'</strong>'+
-          (aulasHojeMin!==null?'<span>aulas '+fmtHours(aulasHojeMin)+' · pomodoro/foco '+fmtHours(Math.max(0,diaryToday-aulasHojeMin))+'</span>':"")+'</div>'+
+          (aulasHojeMin!==null?'<span>aulas '+fmtHours(aulasHojeMin)+' · pomodoro/foco '+fmtHours(diaryToday)+'</span>':"")+'</div>'+
         (faltaHojeMin!==null
           ? '<div class="stat"><small>Faltam aulas de hoje</small><strong>'+(faltaHojeMin>0?fmtHours(faltaHojeMin):"fechado ✓")+'</strong></div>'+
             '<div class="stat"><small>Falta p/ terminar o conteúdo</small><strong>'+(faltaTotalMin>0?fmtHours(faltaTotalMin):"fechado ✓")+'</strong></div>'
@@ -2959,7 +2959,7 @@
       var recovery=deadlineKey&&todayKey>deadlineKey&&schedule.backlog.length>0;
       var remDaysMeta=deadlineKey?countStudyDays(todayKey,deadlineKey,cfg,phase.isCustom):0;
       var remMinMeta=contentPending.reduce(function(s2,l){ return s2+lessonEstMin(l); },0);
-      metaMin=remDaysMeta>0?Math.ceil(remMinMeta/remDaysMeta):Math.min(cfg.capacity,todayGoalMin+backlogMin);
+      /* meta = tempo total das aulas de hoje (definida acima), sem pomodoro */
       if(!contentPending.length){
         focus='<p class="today-focus"><b>Conteúdo fechado!</b> Todas as aulas estão feitas. '+
           'Use o dia para revisão dos erros e simulados cronometrados.</p>';
