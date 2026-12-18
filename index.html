@@ -396,9 +396,14 @@
   .today-head .today-date{color:var(--muted);font-weight:700;margin:3px 0 0}
   .today-focus{margin:12px 0 0;line-height:1.6;color:var(--muted)}
   .today-focus b{color:var(--text)}
-  .today-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
-  .today-meta .stat{padding:11px 13px}
-  .today-meta .stat strong{font-size:1.18rem}
+  .today-meta{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+  .today-meta .stat{padding:13px 15px;grid-column:span 2}
+  .today-meta .stat.big{grid-column:span 3;padding:16px 18px}
+  .today-meta .stat.big strong{font-size:1.9rem}
+  .today-meta .stat strong{font-size:1.25rem;display:block}
+  .today-meta .stat .sub{display:block;margin-top:4px;color:var(--muted);font-size:.86rem;font-weight:600;line-height:1.45}
+  .today-meta .stat.hl{border-color:rgba(52,211,153,.45);background:linear-gradient(160deg,rgba(52,211,153,.14),rgba(52,211,153,.03))}
+  @media(max-width:860px){.today-meta .stat,.today-meta .stat.big{grid-column:span 3}}
   .today-progress{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}
   .today-progress i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .4s ease}
   .today-sec{margin-top:16px}
@@ -2839,16 +2844,26 @@
       var pomos=metaMin>0?Math.ceil(metaMin/focusMin):0;
       var falta=metaMin>0?Math.max(0,metaMin-diaryToday):0;
       var pct=metaMin>0?Math.min(100,Math.round(diaryToday/metaMin*100)):0;
-      return '<div class="today-meta">'+
-        '<div class="stat"><small>Meta de hoje</small><strong>'+(metaMin>0?"≈ "+fmtHours(metaMin):"—")+'</strong></div>'+
-        '<div class="stat"><small>Pomodoros</small><strong>'+(pomos?"≈ "+pomos:"—")+'</strong> <span>de '+focusMin+' min</span></div>'+
+      var cards="";
+      if(faltaHojeMin!==null){
+        cards+='<div class="stat big hl"><small>Faltam das aulas de hoje</small><strong>'+
+          (faltaHojeMin>0?fmtHours(faltaHojeMin):"fechado ✓")+'</strong>'+
+          '<span class="sub">só o tempo das aulas, sem pausa</span></div>'+
+          '<div class="stat big"><small>Falta para terminar o conteúdo</small><strong>'+
+          (faltaTotalMin>0?fmtHours(faltaTotalMin):"fechado ✓")+'</strong>'+
+          '<span class="sub">tudo que resta até sábado, sem o Módulo 05</span></div>';
+      }
+      cards+='<div class="stat"><small>Meta de hoje</small><strong>'+(metaMin>0?"≈ "+fmtHours(metaMin):"—")+'</strong>'+
+        '<span class="sub">tempo total das aulas de hoje</span></div>'+
         '<div class="stat"><small>Já estudado hoje</small><strong>'+fmtHours(diaryToday)+'</strong>'+
-          (aulasHojeMin!==null?'<span>aulas '+fmtHours(aulasHojeMin)+' · pomodoro/foco '+fmtHours(diaryToday)+'</span>':"")+'</div>'+
-        (faltaHojeMin!==null
-          ? '<div class="stat"><small>Faltam aulas de hoje</small><strong>'+(faltaHojeMin>0?fmtHours(faltaHojeMin):"fechado ✓")+'</strong></div>'+
-            '<div class="stat"><small>Falta p/ terminar o conteúdo</small><strong>'+(faltaTotalMin>0?fmtHours(faltaTotalMin):"fechado ✓")+'</strong></div>'
-          : '<div class="stat"><small>Falta para fechar</small><strong>'+
-            (metaMin<=0?"—":falta>0?fmtHours(falta):"meta batida ✓")+'</strong></div>')+'</div>'+
+        (aulasHojeMin!==null?'<span class="sub">aulas assistidas: '+fmtHours(aulasHojeMin)+'<br>pomodoro/foco: '+fmtHours(diaryToday)+'</span>':"")+'</div>'+
+        '<div class="stat"><small>Pomodoros</small><strong>'+(pomos?"≈ "+pomos:"—")+'</strong>'+
+        '<span class="sub">blocos de '+focusMin+' min de foco</span></div>';
+      if(faltaHojeMin===null){
+        cards+='<div class="stat"><small>Falta para fechar</small><strong>'+
+          (metaMin<=0?"—":falta>0?fmtHours(falta):"meta batida ✓")+'</strong></div>';
+      }
+      return '<div class="today-meta">'+cards+'</div>'+
         (metaMin>0?'<div class="today-progress" aria-hidden="true"><i style="width:'+pct+'%"></i></div>':"");
     }
 
