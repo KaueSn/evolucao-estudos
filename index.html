@@ -5366,9 +5366,9 @@
     $("focusInput").value=pm.focus;
     $("breakInput").value=pm.break;
   }
-  $("pomoToggle").addEventListener("click",function(){
   $("pomoFloat").addEventListener("click",function(e){ if(e.target.id==="pomoFloatToggle") return; var pf=$("pomoFloat"); pf.dataset.expanded=pf.dataset.expanded==="1"?"0":"1"; renderPomo(); });
   $("pomoFloatToggle").addEventListener("click",function(e){ e.stopPropagation(); $("pomoToggle").click(); });
+  $("pomoToggle").addEventListener("click",function(){
     var pm=pomo(); if(!pm) return;
     try{
       audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
