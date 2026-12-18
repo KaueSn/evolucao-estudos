@@ -2842,9 +2842,13 @@
       return '<div class="today-meta">'+
         '<div class="stat"><small>Meta de hoje</small><strong>'+(metaMin>0?"≈ "+fmtHours(metaMin):"—")+'</strong></div>'+
         '<div class="stat"><small>Pomodoros</small><strong>'+(pomos?"≈ "+pomos:"—")+'</strong> <span>de '+focusMin+' min</span></div>'+
-        '<div class="stat"><small>Já estudado hoje</small><strong>'+fmtHours(diaryToday)+'</strong></div>'+
-        '<div class="stat"><small>Falta para fechar</small><strong>'+
-          (metaMin<=0?"—":falta>0?fmtHours(falta):"meta batida ✓")+'</strong></div></div>'+
+        '<div class="stat"><small>Já estudado hoje</small><strong>'+fmtHours(diaryToday)+'</strong>'+
+          (aulasHojeMin!==null?'<span>aulas '+fmtHours(aulasHojeMin)+' · pomodoro/foco '+fmtHours(Math.max(0,diaryToday-aulasHojeMin))+'</span>':"")+'</div>'+
+        (faltaHojeMin!==null
+          ? '<div class="stat"><small>Faltam aulas de hoje</small><strong>'+(faltaHojeMin>0?fmtHours(faltaHojeMin):"fechado ✓")+'</strong></div>'+
+            '<div class="stat"><small>Falta p/ terminar o conteúdo</small><strong>'+(faltaTotalMin>0?fmtHours(faltaTotalMin):"fechado ✓")+'</strong></div>'
+          : '<div class="stat"><small>Falta para fechar</small><strong>'+
+            (metaMin<=0?"—":falta>0?fmtHours(falta):"meta batida ✓")+'</strong></div>')+'</div>'+
         (metaMin>0?'<div class="today-progress" aria-hidden="true"><i style="width:'+pct+'%"></i></div>':"");
     }
 
@@ -2855,7 +2859,7 @@
       (p.examDate&&phase.kind!=="after"
         ? '<span class="chip">Prova / meta <b>'+esc(fmtDayKey(p.examDate))+'</b></span>' : "")+
       collapseBtn("today-panel",false)+'</div></div>';
-    var focus="", metaMin=0, body="";
+    var focus="", metaMin=0, body="", faltaHojeMin=null, faltaTotalMin=null, aulasHojeMin=null;
 
     if(!lessons.length){
       focus='<p class="today-focus"><b>Seu curso ainda não tem aulas cadastradas.</b> '+
@@ -2945,6 +2949,10 @@
       }
       var doneToday=lessons.filter(function(l){
         return ds[l.id]&&doneLog[l.id]===todayKey; });
+      faltaHojeMin=todayPending.reduce(function(s3,l){ return s3+lessonEstMin(l); },0);
+      faltaTotalMin=contentPending.reduce(function(s3,l){ return s3+lessonEstMin(l); },0);
+      aulasHojeMin=doneToday.reduce(function(s3,l){ return s3+lessonEstMin(l); },0);
+      metaMin=faltaHojeMin+aulasHojeMin;
       var todayGoalMin=todayList.filter(function(l){
           return !ds[l.id]||doneLog[l.id]===todayKey; })
         .reduce(function(s,l){ return s+lessonEstMin(l); },0);
