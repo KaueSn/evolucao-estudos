@@ -2936,13 +2936,22 @@
          passado nunca entra; aula feita hoje sai da lista e aparece
          separada em "Feitas hoje". */
       var todayPending=todayList.filter(function(l){ return !ds[l.id]; });
+      if(!todayPending.length&&contentPending.length){
+        var accTP=0;
+        for(var iTP=0;iTP<contentPending.length;iTP++){
+          if(todayPending.length&&accTP+lessonEstMin(contentPending[iTP])>cfg.capacity) break;
+          accTP+=lessonEstMin(contentPending[iTP]); todayPending.push(contentPending[iTP]);
+        }
+      }
       var doneToday=lessons.filter(function(l){
         return ds[l.id]&&doneLog[l.id]===todayKey; });
       var todayGoalMin=todayList.filter(function(l){
           return !ds[l.id]||doneLog[l.id]===todayKey; })
         .reduce(function(s,l){ return s+lessonEstMin(l); },0);
       var recovery=deadlineKey&&todayKey>deadlineKey&&schedule.backlog.length>0;
-      metaMin=todayGoalMin+backlogMin;
+      var remDaysMeta=deadlineKey?countStudyDays(todayKey,deadlineKey,cfg,phase.isCustom):0;
+      var remMinMeta=contentPending.reduce(function(s2,l){ return s2+lessonEstMin(l); },0);
+      metaMin=remDaysMeta>0?Math.ceil(remMinMeta/remDaysMeta):Math.min(cfg.capacity,todayGoalMin+backlogMin);
       if(!contentPending.length){
         focus='<p class="today-focus"><b>Conteúdo fechado!</b> Todas as aulas estão feitas. '+
           'Use o dia para revisão dos erros e simulados cronometrados.</p>';
@@ -2953,7 +2962,7 @@
         focus='<p class="today-focus">'+
           (phase.item?"<b>"+esc(phase.item.title)+".</b> "+esc(phase.item.text)+" ":"")+
           (recovery?"O prazo de fechar o conteúdo era <b>"+esc(fmtDayKey(deadlineKey))+"</b> — hoje é dia de recuperar o atraso, sem esconder nada. "
-            :schedule.backlog.length?"Você tem atraso de dias anteriores: ele está separado abaixo e já entrou na meta de hoje, com o ritmo recalculado. "
+            :schedule.backlog.length?"Conteúdo restante dentro do plano, com o ritmo recalculado por dia. "
             :"Ritmo em dia: estas são as aulas programadas para hoje. ")+
           (deadlineKey&&todayKey<=deadlineKey?"Fechar o conteúdo até <b>"+esc(fmtDayKey(deadlineKey))+"</b>.":"")+
           '</p>';
@@ -2973,7 +2982,7 @@
           extras=schedule.future[0].lessons.filter(function(l){ return !ds[l.id]; });
         }
         body=(schedule.backlog.length
-            ? lessonSection('<span class="late">Atraso a recuperar</span>',schedule.backlog,
+            ? lessonSection(recovery?'<span class="late">Atraso a recuperar</span>':"Conteúdo restante do plano",schedule.backlog,
                 "Aulas programadas para dias anteriores que ainda não foram feitas.","today-backlog",false)
             : "")+
           (todayPending.length
