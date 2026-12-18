@@ -2726,7 +2726,7 @@
     }
     return anchor;
   }
-  function assignDaySchedule(p,anchor,cfg,isCustom,todayKey){
+  function assignDaySchedule(p,anchor,cfg,isCustom,todayKey,deadlineKey){
     var map=lessonMap(p), ds=doneSet(p), doneLog=p.doneLog||{};
     /* Aula já feita ANTES do início do cronograma (ou sem data registrada,
        progresso antigo) não ocupa vaga no plano: o "hoje" só distribui o que
@@ -2738,7 +2738,7 @@
       });
     var backlog=[], todayAssigned=[], futureDays=[];
     var cursor=keyToDate(anchor.startKey), idx=0, guard=0;
-    while(idx<queue.length&&guard<800){
+    while(idx<queue.length&&guard<800&&(!deadlineKey||dateKey(cursor)<=deadlineKey)){
       guard++;
       var key=dateKey(cursor);
       var isStudyDay=isCustom||cfg.dias.indexOf(cursor.getDay())!==-1;
@@ -2758,6 +2758,14 @@
         }
       }
       cursor.setDate(cursor.getDate()+1);
+    }
+    /* O que sobrar além do prazo NÃO vai para a véspera (domingo é só
+       simulados): fica no último dia de conteúdo, mesmo que aperte. */
+    if(idx<queue.length){
+      var rest=queue.slice(idx);
+      if(futureDays.length) futureDays[futureDays.length-1].lessons=futureDays[futureDays.length-1].lessons.concat(rest);
+      else if(todayAssigned.length) todayAssigned=todayAssigned.concat(rest);
+      else backlog=backlog.concat(rest);
     }
     return { backlog:backlog, today:todayAssigned, future:futureDays };
   }
@@ -2783,7 +2791,7 @@
     if(lessons.length&&phase.kind!=="after"){
       anchor=ensureDayAnchor(p,{ todayKey:todayKey, deadlineKey:deadlineKey,
         isCustom:phase.isCustom, cfg:cfg, contentPending:contentPending });
-      if(anchor) schedule=assignDaySchedule(p,anchor,cfg,phase.isCustom,todayKey);
+      if(anchor) schedule=assignDaySchedule(p,anchor,cfg,phase.isCustom,todayKey,deadlineKey);
     }
     var backlogMin=schedule.backlog.reduce(function(s,l){ return s+lessonEstMin(l); },0);
     var isRestDay=phase.kind==="content"&&!phase.isCustom&&cfg.dias.indexOf(now.getDay())===-1;
@@ -3013,7 +3021,12 @@
      genéricas de reta final calculadas da data da prova do próprio perfil
      (nenhuma data pessoal no código). */
   function customPlanItems(p){
-    if(p.customPlan&&p.customPlan.length) return p.customPlan;
+    if(p.customPlan&&p.customPlan.length){
+      /* Etapa depois da prova não faz sentido (ex.: revisão pós-prova):
+         mantém só itens que terminam até o dia da prova. */
+      if(p.examDate) return p.customPlan.filter(function(i){ return !i.to||i.to<=p.examDate; });
+      return p.customPlan;
+    }
     if(!p.examDate) return null;
     var examDay=keyToDate(p.examDate);
     function phase(offsetStart,offsetEnd,title,text,isExam){
