@@ -3178,6 +3178,32 @@
           '<span class="when">'+esc(item.when)+(isToday?" · hoje":"")+'</span>'+
           '<h4>'+esc(item.title)+'</h4><p>'+esc(item.text)+'</p></div>';
       }).join("");
+      /* Distribuição corrigida: conteúdo fecha no sábado; domingo (véspera)
+         é só simulados, sem conteúdo novo — mesmo que aperte o sábado. */
+      if(p.examDate){
+        var ds2=doneSet(p);
+        var pend=flatLessons(p).filter(function(l){ return !ds2[l.id]&&!isSimuladoLesson(l); });
+        var sims=flatLessons(p).filter(function(l){ return !ds2[l.id]&&isSimuladoLesson(l); });
+        var cfg2=studySettings(p), cap=cfg2.capacity||240;
+        var examD=keyToDate(p.examDate);
+        var satD=new Date(examD); satD.setDate(satD.getDate()-2);
+        var sunD=new Date(examD); sunD.setDate(sunD.getDate()-1);
+        var todayD=new Date(); todayD.setHours(0,0,0,0);
+        var rows2=[], idx2=0, cur=new Date(todayD);
+        while(cur<=satD&&idx2<pend.length){
+          var isLast=cur.getTime()===satD.getTime();
+          var mins2=0, titles2=[];
+          while(idx2<pend.length&&(isLast||titles2.length===0||mins2+lessonEstMin(pend[idx2])<=cap)){
+            mins2+=lessonEstMin(pend[idx2]); titles2.push(pend[idx2].title); idx2++;
+          }
+          if(titles2.length) rows2.push({d:new Date(cur),t:titles2[0]+" → "+titles2[titles2.length-1],m:mins2});
+          cur.setDate(cur.getDate()+1);
+        }
+        if(sims.length) rows2.push({d:sunD,t:"Simulados do Módulo 05 + revisão dos erros — sem conteúdo novo",m:sims.reduce(function(a,l){return a+lessonEstMin(l);},0)});
+        rows2.push({d:examD,t:"Prova"+(p.course?" "+p.course:""),m:0});
+        schedule.innerHTML='<div class="schedule-row"><strong>Distribuição para terminar até '+esc(fmtDay(satD))+'</strong><p>'+pend.length+' aulas de conteúdo restantes</p></div>'+
+          rows2.map(function(r){ return '<div class="schedule-row"><strong>'+esc(fmtDay(r.d))+'</strong><p>'+esc(r.t)+(r.m?' <span style="color:var(--faint)">(≈ '+fmtHours(r.m)+')</span>':"")+'</p></div>'; }).join("");
+      }
       return;
     }
     $("planTitle").textContent="Distribuição automática das aulas";
