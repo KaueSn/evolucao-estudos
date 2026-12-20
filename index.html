@@ -2842,8 +2842,8 @@
     }
     function metaGrid(metaMin){
       var pomos=metaMin>0?Math.ceil(metaMin/focusMin):0;
-      var falta=metaMin>0?Math.max(0,metaMin-diaryToday):0;
-      var pct=metaMin>0?Math.min(100,Math.round(diaryToday/metaMin*100)):0;
+      var aulasMin=aulasHojeMin||0; var falta=metaMin>0?Math.max(0,metaMin-aulasMin):0;
+      var pct=metaMin>0?Math.min(100,Math.round(aulasMin/metaMin*100)):0;
       var cards="";
       if(faltaHojeMin!==null){
         cards+='<div class="stat big hl"><small>Faltam das aulas de hoje</small><strong>'+
@@ -2855,8 +2855,8 @@
       }
       cards+='<div class="stat"><small>Meta de hoje</small><strong>'+(metaMin>0?"≈ "+fmtHours(metaMin):"—")+'</strong>'+
         '<span class="sub">tempo total das aulas de hoje</span></div>'+
-        '<div class="stat"><small>Já estudado hoje</small><strong>'+fmtHours(diaryToday)+'</strong>'+
-        (aulasHojeMin!==null?'<span class="sub">aulas assistidas: '+fmtHours(aulasHojeMin)+'<br>pomodoro/foco: '+fmtHours(diaryToday)+'</span>':"")+'</div>'+
+        '<div class="stat"><small>Já estudado hoje</small><strong>'+fmtHours(aulasMin)+'</strong>'+
+        '<span class="sub">pelas aulas marcadas hoje<br>pomodoro/diário: '+fmtHours(diaryToday)+' (não soma na meta)</span>'+'</div>'+
         '<div class="stat"><small>Pomodoros</small><strong>'+(pomos?"≈ "+pomos:"—")+'</strong>'+
         '<span class="sub">blocos de '+focusMin+' min de foco</span></div>';
       if(faltaHojeMin===null){
@@ -2874,7 +2874,7 @@
       (p.examDate&&phase.kind!=="after"
         ? '<span class="chip">Prova / meta <b>'+esc(fmtDayKey(p.examDate))+'</b></span>' : "")+
       collapseBtn("today-panel",false)+'</div></div>';
-    var focus="", metaMin=0, body="", faltaHojeMin=null, faltaTotalMin=null, aulasHojeMin=null;
+    var focus="", metaMin=0, body="", faltaHojeMin=null, faltaTotalMin=null, aulasHojeMin=lessons.filter(function(l){return ds[l.id]&&(p.doneLog||{})[l.id]===todayKey;}).reduce(function(s,l){return s+lessonEstMin(l);},0);
 
     if(!lessons.length){
       focus='<p class="today-focus"><b>Seu curso ainda não tem aulas cadastradas.</b> '+
