@@ -2856,7 +2856,7 @@
       cards+='<div class="stat"><small>Meta de hoje</small><strong>'+(metaMin>0?"≈ "+fmtHours(metaMin):"—")+'</strong>'+
         '<span class="sub">tempo total das aulas de hoje</span></div>'+
         '<div class="stat"><small>Já estudado hoje</small><strong>'+fmtHours(aulasMin)+'</strong>'+
-        '<span class="sub">pelas aulas marcadas hoje<br>pomodoro/diário: '+fmtHours(diaryToday)+' (não soma na meta)</span>'+'</div>'+
+        '<span class="sub">pelas aulas marcadas hoje'+(aulasMin?'<br>'+lessons.filter(function(l){return ds[l.id]&&(p.doneLog||{})[l.id]===todayKey;}).map(function(l){return esc(l.title)+' ('+lessonEstMin(l)+' min)';}).join('<br>'):'')+'<br>pomodoro/diário: '+fmtHours(diaryToday)+' (não soma na meta)</span>'+'</div>'+
         '<div class="stat"><small>Pomodoros</small><strong>'+(pomos?"≈ "+pomos:"—")+'</strong>'+
         '<span class="sub">blocos de '+focusMin+' min de foco</span></div>';
       if(faltaHojeMin===null){
