@@ -798,20 +798,20 @@
 
     <section class="panel" data-page="inicio" id="inicio" aria-label="Página principal">
       <h2 style="margin-top:0">NSL — Never Stop Learning</h2>
-      <p class="muted">Sua página principal de estudos. O foco atual continua sendo a <b>C-Pro R</b> — esta página só organiza o que vem depois, sem mexer no seu plano, aulas, treinos ou Banco de Lazer.</p>
+      <p class="muted">Sua página principal de estudos. A <b>C-Pro R está concluída</b> — agora o foco é baixar o certificado e preparar a próxima fase, sem apagar aulas, treinos, caderno de erros ou Banco de Lazer.</p>
       <div class="stats">
-        <div class="stat"><small>🎯 Foco agora</small><strong>C-Pro R</strong> <span>prova 21/12/2026</span><br><a href="#hoje">Ir para Hoje →</a></div>
+        <div class="stat"><small>🎯 Foco agora</small><strong>Certificado C-Pro R</strong> <span>baixar no ANBIMA Edu assim que o definitivo sair, antes da pausa da plataforma</span><br><a href="#hoje">Ir para Hoje →</a></div>
         <div class="stat"><small>🎓 Faculdade</small><strong>Administração online</strong> <span>estudo pronto: Senac SP EAD (R$ 292,05/mês, polo Santo Amaro) pelo nome+preço; Cruzeiro do Sul Virtual (~R$ 159,98) alternativa; FMU pode ser mais barata se aproveitar tudo — confirmar por escrito</span></div>
         <div class="stat"><small>🌎 Inglês</small><strong>Aprender rápido</strong> <span>estudo de cursos e método em andamento</span></div>
-        <div class="stat"><small>📚 Depois da prova</small><strong>Novos planos</strong> <span>faculdade + inglês entram aqui sem atrapalhar a C-Pro R</span></div>
+        <div class="stat"><small>📚 Próxima fase</small><strong>Carreira + base</strong> <span>entrada no trabalho, Administração online e inglês, nessa ordem de prioridade</span></div>
       </div>
       <h3>Mapa de cursos e preparação</h3>
-      <p class="muted">Embasamento do que fazer depois da C-Pro R, em ordem de prioridade para virar referência em assessoria. Cada curso entra com preparação própria aqui no NSL quando chegar a hora — sem roubar foco da prova atual.</p>
+      <p class="muted">Ordem de prioridade depois da C-Pro R para virar referência em assessoria. Cada etapa entra com preparação própria aqui no NSL quando chegar a hora.</p>
       <div class="stats">
-        <div class="stat"><small>1 · Agora</small><strong>C-Pro R</strong> <span>credenciamento de assessor · prova 21/12/2026</span></div>
+        <div class="stat"><small>1 · Concluído ✓</small><strong>C-Pro R aprovada</strong> <span>credenciamento de assessor · falta só baixar o certificado definitivo</span></div>
         <div class="stat"><small>2 · Base</small><strong>Administração online</strong> <span>diploma + nome no currículo · Senac SP EAD recomendado no estudo, confirmar transferência/desconto por escrito</span></div>
         <div class="stat"><small>3 · Base</small><strong>Inglês</strong> <span>conversação profissional · estudo pronto: Fluencypass/Open English (R$ 220–287/mês) p/ velocidade, ou Cambly Grupos (R$ 69/mês promo) + prática grátis diária; 7–8h/sem → B2 em 6–8 meses se já estiver no B1</span></div>
-        <div class="stat"><small>4 · Carreira</small><strong>C-Pro I → CFP®</strong> <span>CEA foi descontinuada em 2026: a jornada ANBIMA agora é CPA → C-Pro R e/ou C-Pro I; CFP® depois, com diploma + experiência</span></div>
+        <div class="stat"><small>4 · Carreira</small><strong>CFP® direto</strong> <span>rota principal depois de diploma, inglês e experiência; C-Pro I fica só como alternativa opcional</span></div>
         <div class="stat"><small>5 · Ferramentas</small><strong>Excel e dados</strong> <span>planilhas, análise de carteira e automação no dia a dia</span></div>
         <div class="stat"><small>6 · Autoridade</small><strong>Comunicação e vendas</strong> <span>prospecção, oratória e conteúdo com compliance</span></div>
       </div>
@@ -998,7 +998,7 @@
     </section>
 
     <section id="plano" data-page="plano">
-      <div class="sec-head"><h2 id="planTitle">Plano até a prova</h2><p id="planSub"></p>
+      <div class="sec-head"><h2 id="planTitle">Plano pós-prova</h2><p id="planSub"></p>
         <button class="collapse-btn" type="button" data-static-collapse="distribuicao-aulas" aria-expanded="true">▾ diminuir</button></div>
       <div id="planWrap">
         <div class="plan" id="planGrid"></div>
@@ -1884,6 +1884,25 @@
         refId:str(x.refId,80), addedMin:Math.max(0,Math.round(+x.addedMin)||0) };
     }).filter(Boolean);
   }
+  function sanitizeExamResult(raw){
+    if(!raw||typeof raw!=="object") return null;
+    var status=raw.status==="approved"?"approved":raw.status==="pending"?"pending":"";
+    if(!status) return null;
+    function num(v){ var n=Math.round(+v); return isNaN(n)||n<0?null:Math.min(10000,n); }
+    return { status:status, correct:num(raw.correct), total:num(raw.total),
+      passScore:num(raw.passScore), date:isValidDateKey(raw.date)?raw.date:"" };
+  }
+  function sanitizePostExam(raw){
+    if(!raw||typeof raw!=="object") return null;
+    var checks=(Array.isArray(raw.checks)?raw.checks:[]).slice(0,12)
+      .map(function(x){ return str(x,240); }).filter(Boolean);
+    var out={ certificateLabel:str(raw.certificateLabel,240),
+      certificateDeadline:str(raw.certificateDeadline,240),
+      nextMilestoneLabel:str(raw.nextMilestoneLabel,240),
+      nextMilestoneDate:isValidDateKey(raw.nextMilestoneDate)?raw.nextMilestoneDate:"",
+      checks:checks };
+    return (out.certificateLabel||out.certificateDeadline||out.nextMilestoneLabel||checks.length)?out:null;
+  }
   function makeProfile(opts){
     opts=opts||{};
     var modules = opts.template==="cpro" ? cproModules() : (opts.modules||[]);
@@ -1899,6 +1918,8 @@
       examDate: isValidDateKey(opts.examDate) ? opts.examDate : "",
       examTime: /^\d{2}:\d{2}$/.test(opts.examTime||"") ? opts.examTime : "",
       examPlace: str(opts.examPlace,200),
+      examResult: sanitizeExamResult(opts.examResult),
+      postExam: sanitizePostExam(opts.postExam),
       isMaster: !!opts.isMaster,
       planType: opts.planType || "auto",
       customPlan: opts.customPlan || null,
@@ -1977,6 +1998,7 @@
       passwordAlgo:(raw.passwordAlgo==="pbkdf2-sha256"||raw.passwordAlgo==="fallback")?raw.passwordAlgo:"",
       course:str(raw.course,120),
       examDate:raw.examDate, examTime:raw.examTime, examPlace:str(raw.examPlace,200),
+      examResult:raw.examResult, postExam:raw.postExam,
       isMaster:!!raw.isMaster, planType:(raw.planType&&raw.planType!=="auto")?"custom":"auto",
       customPlan:sanitizeCustomPlan(raw.customPlan),
       modules:modules,
@@ -2261,12 +2283,42 @@
     profile.passwordHash=""; profile.passwordSalt=""; profile.passwordAlgo="";
     return profile;
   }
+  function isExtraModuleTitle(title){
+    return /curso extra|hp[-\s]?12c/i.test(String(title||""));
+  }
   function flatLessons(p){
     var out=[];
     p.modules.forEach(function(m){ m.lessons.forEach(function(l){
-      out.push({ id:l.id, title:l.title, minutes:l.minutes, moduleId:m.id, moduleTitle:m.title });
+      out.push({ id:l.id, title:l.title, minutes:l.minutes, moduleId:m.id, moduleTitle:m.title,
+        extra:isExtraModuleTitle(m.title) });
     });});
     return out;
+  }
+  function mainLessons(p){ return flatLessons(p).filter(function(l){ return !l.extra; }); }
+  function extraLessons(p){ return flatLessons(p).filter(function(l){ return l.extra; }); }
+  function isApproved(p){ return !!(p&&p.examResult&&p.examResult.status==="approved"); }
+  function examResultLabel(p){
+    var r=p&&p.examResult; if(!r) return "";
+    var score=(r.correct!=null&&r.total)?r.correct+"/"+r.total:"";
+    var pass=(r.passScore!=null&&r.total)?" (mínimo "+r.passScore+")":"";
+    var when=r.date?" em "+fmtDayKey(r.date):"";
+    return (score?score+pass:"aprovado")+when;
+  }
+  function postExamCards(p){
+    var x=p.postExam||{}, r=examResultLabel(p);
+    var cert=x.certificateLabel||"Baixar o certificado definitivo assim que ele sair.";
+    var deadline=x.certificateDeadline||"Antes do prazo da plataforma certificadora.";
+    var next=x.nextMilestoneLabel||"Preparar a próxima etapa da carreira.";
+    var nextWhen=x.nextMilestoneDate?" · "+fmtDayKey(x.nextMilestoneDate):"";
+    var checks=(x.checks&&x.checks.length)?x.checks:[
+      "Conferir a liberação do resultado definitivo.",
+      "Baixar e guardar o certificado.",
+      "Preparar o próximo marco sem apagar o histórico de estudos."];
+    return '<div class="plan">'+
+      '<div class="plan-item exam"><span class="when">Meta</span><h4>'+esc(p.course||"Prova")+' aprovada'+(r?" · "+esc(r):"")+'</h4><p>'+esc(cert)+'</p></div>'+
+      '<div class="plan-item today"><span class="when">Prazo</span><h4>'+esc(deadline)+'</h4><p>Não deixar o certificado para depois da pausa da plataforma.</p></div>'+
+      '<div class="plan-item"><span class="when">Plano</span><h4>'+esc(next)+esc(nextWhen)+'</h4><p>Histórico, treinos, erros e Banco de Lazer ficam preservados; curso extra segue separado do total principal.</p></div>'+
+      '<div class="plan-item"><span class="when">Ações</span><h4>Próximos passos</h4><p>'+checks.map(esc).join("<br>")+'</p></div></div>';
   }
   function lessonMap(p){
     var map={}; flatLessons(p).forEach(function(l){ map[l.id]=l; }); return map;
@@ -2279,8 +2331,11 @@
     return map;
   }
   function profileProgress(p){
-    var total=flatLessons(p).length;
-    return { done:p.done.length, total:total, pct:total?Math.round(p.done.length/total*100):0 };
+    var main=mainLessons(p), extra=extraLessons(p), ds=doneSet(p);
+    var done=main.filter(function(l){ return ds[l.id]; }).length;
+    var extraDone=extra.filter(function(l){ return ds[l.id]; }).length;
+    return { done:done, total:main.length, pct:main.length?Math.round(done/main.length*100):0,
+      extraDone:extraDone, extraTotal:extra.length };
   }
 
   /* ---------- Confirmação ---------- */
@@ -2489,14 +2544,16 @@
     return isNaN(d.getTime())?null:d;
   }
   function renderHero(p){
-    $("heroTitle").textContent=p.course ? "Evolução · "+p.course : "Evolução dos estudos";
+    $("heroTitle").textContent=isApproved(p) ? (p.course||"Prova")+" aprovada ✓" : (p.course ? "Evolução · "+p.course : "Evolução dos estudos");
     $("heroSub").textContent="Olá, "+p.name+"! Marque as aulas, registre os treinos e estude com o Pomodoro. "+
       (p.cloudUserId
         ? "Seu progresso sincroniza na nuvem: o que você fizer aqui aparece no outro aparelho."
         : "Esta conta está salva só neste aparelho — conecte à nuvem para sincronizar com o outro aparelho.");
     $("masterChip").hidden=!p.isMaster;
     var exam=examDateTime(p);
-    $("examChip").innerHTML=exam
+    $("examChip").innerHTML=isApproved(p)
+      ? "Resultado <b>aprovado · "+esc(examResultLabel(p))+"</b>"
+      : exam
       ? "Prova / meta <b>"+esc(fmtDay(exam))+(p.examTime?" · "+esc(p.examTime):"")+"</b>"+(p.examPlace?" · "+esc(p.examPlace):"")
       : "Sem data de prova definida <b>edite no perfil</b>";
     renderCountdown(p);
@@ -2505,6 +2562,10 @@
   function renderCountdown(p){
     p=p||activeProfile(); if(!p) return;
     var chip=$("countdownChip"), exam=examDateTime(p);
+    if(isApproved(p)){
+      chip.innerHTML="Próximo passo <b>"+esc((p.postExam&&p.postExam.certificateDeadline)||"baixar o certificado")+"</b>";
+      return;
+    }
     if(!exam){ chip.innerHTML="Defina a data <b>para ver a contagem</b>"; return; }
     var diff=exam-new Date();
     if(diff<=0){ chip.innerHTML="Data da meta <b>chegou — boa sorte!</b>"; return; }
@@ -2514,14 +2575,14 @@
   }
   var HERO_C=2*Math.PI*64;
   function renderSummary(p){
-    var prog=profileProgress(p), lessons=flatLessons(p), ds=doneSet(p);
+    var prog=profileProgress(p), lessons=mainLessons(p), ds=doneSet(p);
     $("heroPct").textContent=prog.pct+"%";
-    $("heroCount").textContent=prog.done+" de "+prog.total+" aulas";
+    $("heroCount").textContent=prog.done+" de "+prog.total+" aulas"+(prog.extraTotal?" · extra "+prog.extraDone+"/"+prog.extraTotal:"");
     var ring=$("heroRing");
     ring.style.strokeDasharray=HERO_C;
     ring.style.strokeDashoffset=HERO_C*(1-Math.min(1,prog.total?prog.done/prog.total:0));
     $("statDone").textContent=prog.done;
-    $("statDoneSub").textContent="de "+prog.total;
+    $("statDoneSub").textContent="de "+prog.total+(prog.extraTotal?" · extra "+prog.extraDone+"/"+prog.extraTotal+" separado":"");
     $("statLeft").textContent=prog.total-prog.done;
     var leftMinutes=0,leftKnown=0;
     lessons.forEach(function(l){ if(!ds[l.id]&&l.minutes){ leftMinutes+=l.minutes; leftKnown++; } });
@@ -2536,11 +2597,21 @@
       +p.trainings.filter(function(t){ return !t.lessonId&&t.percent<70; }).length;
     $("statReview").textContent=dueErrors(p).length+reviewTrainings;
     $("lessonsSub").textContent=prog.total
-      ? prog.done+" de "+prog.total+" concluídas · toque no círculo para marcar"
+      ? prog.done+" de "+prog.total+" do curso principal concluídas"+(prog.extraTotal?" · curso extra "+prog.extraDone+"/"+prog.extraTotal+" fora desse total":"")+" · toque no círculo para marcar"
       : "Cadastre os módulos e aulas do seu curso";
   }
   function renderNext(p){
-    var ds=doneSet(p), lessons=flatLessons(p);
+    var ds=doneSet(p), lessons=mainLessons(p);
+    if(isApproved(p)){
+      var x=p.postExam||{}, extraPend=extraLessons(p).filter(function(l){ return !ds[l.id]; }).length;
+      $("nextContent").innerHTML='<p class="next-title">Baixar o certificado</p>'+
+        '<p class="next-meta">'+esc(x.certificateLabel||"Assim que o resultado definitivo sair.")+
+        (x.certificateDeadline?"<br><b>Prazo:</b> "+esc(x.certificateDeadline):"")+
+        (x.nextMilestoneLabel?"<br><b>Depois:</b> "+esc(x.nextMilestoneLabel)+(x.nextMilestoneDate?" · "+esc(fmtDayKey(x.nextMilestoneDate)):""):"")+
+        (extraPend?"<br>Curso extra opcional: "+extraPend+" aula(s), fora do total principal.":"")+'</p>'+
+        '<div class="btn-row"><a class="btn primary" href="#plano">Ver plano pós-prova</a></div>';
+      return;
+    }
     var next=lessons.find(function(l){ return !ds[l.id]; });
     var box=$("nextContent");
     if(!lessons.length){
@@ -2552,7 +2623,7 @@
     }
     if(!next){
       box.innerHTML='<p class="next-title">Curso 100% concluído</p>'+
-        '<p class="next-meta">Agora é revisar os erros, fazer simulados e chegar descansado na prova.</p>';
+        '<p class="next-meta">Agora é revisar os erros e organizar a próxima etapa.</p>';
       return;
     }
     var pace="", exam=examDateTime(p);
@@ -2777,7 +2848,7 @@
   function renderToday(p){
     var box=$("todayContent");
     var now=new Date(), todayKey=dateKey(now);
-    var lessons=flatLessons(p), ds=doneSet(p);
+    var lessons=mainLessons(p), ds=doneSet(p);
     var pending=lessons.filter(function(l){ return !ds[l.id]; });
     var contentPending=pending.filter(function(l){ return !isSimuladoLesson(l); });
     var simuladoPending=pending.filter(isSimuladoLesson);
@@ -2883,6 +2954,11 @@
       body='<div class="btn-row" style="margin-top:14px">'+
         '<button class="btn primary" type="button" data-action="bulk">Colar a grade do curso</button>'+
         '<a class="btn" href="#meu-plano">Monte seu plano de estudos</a></div>'+reviewsSection();
+    } else if(phase.kind==="after"&&isApproved(p)){
+      focus='<p class="today-focus"><b>'+esc(p.course||"Prova")+' aprovada ✓'+
+        (examResultLabel(p)?" · "+esc(examResultLabel(p)):"")+'.</b> '+
+        'A contagem para a prova e a meta do dia encerraram. Agora é certificado e próxima fase, com todo o histórico preservado.</p>';
+      body=postExamCards(p)+reviewsSection();
     } else if(phase.kind==="after"){
       focus='<p class="today-focus"><b>A data da sua prova/meta ('+esc(fmtDayKey(p.examDate))+') já passou.</b> '+
         'Se foi a prova, parabéns pelo caminho até aqui! Para seguir estudando, atualize a data ou '+
@@ -3020,7 +3096,7 @@
           '. Treinos registrados hoje: <b>'+trainingsToday+'</b>.</p>';
       }
     }
-    box.innerHTML=head+'<div'+(panelCollapsed?" hidden":"")+'>'+focus+metaGrid(metaMin)+body+
+    box.innerHTML=head+'<div'+(panelCollapsed?" hidden":"")+'>'+focus+(isApproved(p)?"":metaGrid(metaMin))+body+
       '<p class="today-note" style="color:var(--faint);font-size:.83rem">Data e meta calculadas pelo relógio deste aparelho, a partir do plano salvo no seu perfil. '+
       'O diário soma os blocos de Pomodoro e os minutos que você registrar.</p></div>';
   }
@@ -3197,6 +3273,20 @@
   function renderPlan(p){
     var grid=$("planGrid"), schedule=$("planSchedule"), note=$("planNote");
     schedule.innerHTML=""; note.textContent="";
+    if(isApproved(p)){
+      $("planTitle").textContent="Plano pós-prova";
+      $("planSub").textContent="Meta + Prazo + Plano + Ações · histórico preservado";
+      grid.innerHTML=postExamCards(p);
+      var x=p.postExam||{};
+      var rows=(x.checks||[]).map(function(c){
+        return '<div class="schedule-row"><strong>Ação</strong><p>'+esc(c)+'</p></div>';
+      }).join("");
+      if(x.nextMilestoneLabel) rows+='<div class="schedule-row"><strong>'+esc(x.nextMilestoneDate?fmtDayKey(x.nextMilestoneDate):"Próximo marco")+
+        '</strong><p>'+esc(x.nextMilestoneLabel)+'</p></div>';
+      schedule.innerHTML=rows;
+      note.textContent="As etapas pré-prova foram encerradas. Aulas, treinos, caderno de erros e Banco de Lazer continuam salvos; o curso extra não entra no total principal.";
+      return;
+    }
     if(p.planType==="custom"&&(p.customPlan||p.examDate)){
       $("planTitle").textContent="Plano até a prova";
       var items=customPlanItems(p);
@@ -3428,13 +3518,14 @@
   }
   function toggleLesson(id){
     var p=activeProfile(); if(!p) return;
-    var idx=p.done.indexOf(id), total=flatLessons(p).length;
+      var idx=p.done.indexOf(id), lesson=lessonMap(p)[id], total=lesson&&lesson.extra?extraLessons(p).length:mainLessons(p).length;
     if(idx===-1){
       p.done.push(id);
       if(!p.doneLog) p.doneLog={};
       p.doneLog[id]=dateKey(new Date());
       var bonus=leisureAwardLesson(p,id,new Date());
-      toast("Aula feita! "+p.done.length+" de "+total+" ("+(total?Math.round(p.done.length/total*100):0)+"%)."+
+      var scopedDone=(lesson&&lesson.extra?extraLessons(p):mainLessons(p)).filter(function(l){ return p.done.indexOf(l.id)!==-1; }).length;
+      toast("Aula feita! "+scopedDone+" de "+total+" ("+(total?Math.round(scopedDone/total*100):0)+"%)"+(lesson&&lesson.extra?" no curso extra":" no curso principal")+"."+
         (bonus?" +"+bonus+" min de lazer 🎬":""));
     } else {
       p.done.splice(idx,1);
@@ -4032,7 +4123,7 @@
     var issues=[], lessons=flatLessons(p), ds=doneSet(p), exam=examDateTime(p);
     if(!p.course) issues.push("Sem curso, prova ou objetivo definido na conta.");
     if(!p.examDate) issues.push("Sem data de prova/meta — a contagem regressiva e o cálculo de ritmo não funcionam.");
-    else if(exam&&exam<new Date()) issues.push("A data da prova/meta ("+fmtDay(exam)+") já passou — a contagem mostra a meta como vencida.");
+    else if(exam&&exam<new Date()&&!isApproved(p)) issues.push("A data da prova/meta ("+fmtDay(exam)+") já passou — a contagem mostra a meta como vencida.");
     if(!p.modules.length) issues.push("Nenhum módulo cadastrado — a pessoa ainda não cadastrou a grade do curso.");
     else if(!lessons.length) issues.push("Tem módulos, mas nenhuma aula cadastrada dentro deles.");
     var emptyMods=p.modules.filter(function(m){ return !m.lessons.length; }).length;
